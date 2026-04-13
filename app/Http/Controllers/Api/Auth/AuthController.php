@@ -25,6 +25,7 @@ class AuthController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'telefono' => $request->telefono,
+            'email_verified_at' => now(),
         ]);
 
         // Crear token Sanctum para el usuario
