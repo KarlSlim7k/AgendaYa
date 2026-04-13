@@ -41,12 +41,15 @@ class AppointmentProvider with ChangeNotifier {
   String? get successMessage => _successMessage;
 
   List<Appointment> get upcomingAppointments => _appointments
-      .where((apt) => apt.fechaHoraInicio.isAfter(DateTime.now()))
+      .where((apt) =>
+          !apt.isCancelled &&
+          !apt.isCompleted &&
+          apt.fechaHoraInicio.isAfter(DateTime.now()))
       .toList()
     ..sort((a, b) => a.fechaHoraInicio.compareTo(b.fechaHoraInicio));
 
   List<Appointment> get pastAppointments => _appointments
-      .where((apt) => apt.fechaHoraInicio.isBefore(DateTime.now()))
+      .where((apt) => apt.isCancelled || apt.isCompleted || apt.fechaHoraInicio.isBefore(DateTime.now()))
       .toList()
     ..sort((a, b) => b.fechaHoraInicio.compareTo(a.fechaHoraInicio));
 
@@ -193,12 +196,10 @@ class AppointmentProvider with ChangeNotifier {
       (fechaFin ?? fechaInicio).day,
     );
 
-    _isLoadingSlots = true;
-    _errorMessage = null;
-    notifyListeners();
+    bool hasCachedData = false;
 
-    try {
-      if (!forceRefresh) {
+    if (!forceRefresh) {
+      try {
         final cached = await _slotCacheService.readSlots(
           businessId: businessId,
           serviceId: serviceId,
@@ -207,16 +208,23 @@ class AppointmentProvider with ChangeNotifier {
           employeeId: employeeId,
         );
 
-        if (cached != null) {
+        if (cached != null && cached.slots.isNotEmpty) {
           _availableSlots = cached.slots;
           _slotsSourceTimezone = cached.sourceTimezone;
           _slotsFromCache = true;
-          _isLoadingSlots = false;
-          notifyListeners();
+          hasCachedData = true;
         }
-      }
+      } catch (_) {}
+    }
 
-      _availableSlots = await _appointmentService.getAvailableSlots(
+    if (!hasCachedData) {
+      _isLoadingSlots = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
+
+    try {
+      final freshSlots = await _appointmentService.getAvailableSlots(
         businessId: businessId,
         serviceId: serviceId,
         fechaInicio: rangeStart,
@@ -224,21 +232,24 @@ class AppointmentProvider with ChangeNotifier {
         employeeId: employeeId,
       );
 
+      _availableSlots = freshSlots;
       _slotsSourceTimezone =
-          _availableSlots.isNotEmpty ? _availableSlots.first.sourceTimezone : null;
+          freshSlots.isNotEmpty ? freshSlots.first.sourceTimezone : null;
       _slotsFromCache = false;
 
-      await _slotCacheService.writeSlots(
-        businessId: businessId,
-        serviceId: serviceId,
-        rangeStart: rangeStart,
-        rangeEnd: rangeEnd,
-        employeeId: employeeId,
-        sourceTimezone: _slotsSourceTimezone,
-        slots: _availableSlots,
-      );
+      try {
+        await _slotCacheService.writeSlots(
+          businessId: businessId,
+          serviceId: serviceId,
+          rangeStart: rangeStart,
+          rangeEnd: rangeEnd,
+          employeeId: employeeId,
+          sourceTimezone: _slotsSourceTimezone,
+          slots: _availableSlots,
+        );
+      } catch (_) {}
     } catch (e) {
-      if (_availableSlots.isEmpty) {
+      if (!hasCachedData) {
         _errorMessage = e.toString().replaceAll('Exception: ', '');
       }
     } finally {
@@ -255,13 +266,16 @@ class AppointmentProvider with ChangeNotifier {
       return;
     }
 
-    final bookedAtLocal =
-        appointmentStartAt.isUtc ? appointmentStartAt.toLocal() : appointmentStartAt;
+    final bookedUtc = appointmentStartAt.isUtc
+        ? appointmentStartAt
+        : appointmentStartAt.toUtc();
 
     _availableSlots = _availableSlots.where((slot) {
-      final sameEmployee = slot.employeeId == employeeId;
-      final sameStart = slot.startAtLocal.compareTo(bookedAtLocal) == 0;
-      return !(sameEmployee && sameStart);
+      if (slot.employeeId != employeeId) {
+        return true;
+      }
+      final slotUtc = slot.startAt.isUtc ? slot.startAt : slot.startAt.toUtc();
+      return slotUtc.millisecondsSinceEpoch != bookedUtc.millisecondsSinceEpoch;
     }).toList();
   }
 

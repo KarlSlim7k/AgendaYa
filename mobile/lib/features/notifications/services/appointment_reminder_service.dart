@@ -226,10 +226,17 @@ class AppointmentReminderService {
       return decoded
           .whereType<Map>()
           .map(
-            (item) => AppointmentReminderPlan.fromJson(
-              Map<String, dynamic>.from(item),
-            ),
+            (item) {
+              try {
+                return AppointmentReminderPlan.fromJson(
+                  Map<String, dynamic>.from(item),
+                );
+              } catch (_) {
+                return null;
+              }
+            },
           )
+          .whereType<AppointmentReminderPlan>()
           .toList();
     } catch (_) {
       return <AppointmentReminderPlan>[];

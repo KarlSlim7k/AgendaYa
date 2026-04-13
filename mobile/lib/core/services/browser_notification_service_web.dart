@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use, avoid_web_libraries_in_flutter
 import 'dart:html' as html;
 
 import 'browser_notification_service.dart';
@@ -9,26 +10,30 @@ class WebBrowserNotificationService implements BrowserNotificationService {
     required String body,
     String? tag,
   }) async {
-    if (!html.Notification.supported) {
+    try {
+      if (!html.Notification.supported) {
+        return false;
+      }
+
+      var permission = html.Notification.permission;
+      if (permission != 'granted') {
+        permission = await html.Notification.requestPermission();
+      }
+
+      if (permission != 'granted') {
+        return false;
+      }
+
+      html.Notification(
+        title,
+        body: body,
+        tag: tag,
+      );
+
+      return true;
+    } catch (e) {
       return false;
     }
-
-    var permission = html.Notification.permission;
-    if (permission != 'granted') {
-      permission = await html.Notification.requestPermission();
-    }
-
-    if (permission != 'granted') {
-      return false;
-    }
-
-    html.Notification(
-      title,
-      body: body,
-      tag: tag,
-    );
-
-    return true;
   }
 }
 

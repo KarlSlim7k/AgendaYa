@@ -21,6 +21,7 @@ class BusinessCacheService {
   static const String _detailPrefix = 'business_detail_cache_v1_';
   static const String _servicePrefix = 'business_services_cache_v1_';
   static const String _employeePrefix = 'business_employees_cache_v1_';
+  static const int _maxCacheEntries = 50;
 
   Future<void> cacheSearchSnapshot({
     required String cacheKey,
@@ -31,12 +32,45 @@ class BusinessCacheService {
     final data = {
       'businesses': businesses.map((business) => business.toJson()).toList(),
       'meta': meta,
+      'cached_at': DateTime.now().toUtc().toIso8601String(),
     };
 
     await prefs.setString(
       '$_searchPrefix$cacheKey',
       jsonEncode(data),
     );
+
+    await _evictOldEntries(prefs, _searchPrefix);
+  }
+
+  Future<void> _evictOldEntries(SharedPreferences prefs, String prefix) async {
+    final allKeys = prefs.getKeys().where((k) => k.startsWith(prefix)).toList();
+    if (allKeys.length <= _maxCacheEntries) return;
+
+    final entries = <String, DateTime>{};
+    for (final key in allKeys) {
+      final raw = prefs.getString(key);
+      if (raw == null) continue;
+      try {
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        final cachedAt = decoded['cached_at'] is String
+            ? DateTime.tryParse(decoded['cached_at'] as String)
+            : null;
+        if (cachedAt != null) {
+          entries[key] = cachedAt;
+        }
+      } catch (_) {}
+    }
+
+    if (entries.length <= _maxCacheEntries) return;
+
+    final sorted = entries.entries.toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+
+    final toRemove = sorted.take(entries.length - _maxCacheEntries).map((e) => e.key);
+    for (final key in toRemove) {
+      await prefs.remove(key);
+    }
   }
 
   Future<BusinessSearchCacheSnapshot?> readSearchSnapshot(
@@ -73,6 +107,8 @@ class BusinessCacheService {
       '$_detailPrefix${business.id}',
       jsonEncode(business.toJson()),
     );
+
+    await _evictOldEntries(prefs, _detailPrefix);
   }
 
   Future<Business?> readBusinessDetail(int businessId) async {
@@ -93,8 +129,13 @@ class BusinessCacheService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       '$_servicePrefix$businessId',
-      jsonEncode(services.map((service) => service.toJson()).toList()),
+      jsonEncode({
+        'cached_at': DateTime.now().toUtc().toIso8601String(),
+        'services': services.map((service) => service.toJson()).toList(),
+      }),
     );
+
+    await _evictOldEntries(prefs, _servicePrefix);
   }
 
   Future<List<Service>> readBusinessServices(int businessId) async {
@@ -104,11 +145,17 @@ class BusinessCacheService {
       return const [];
     }
 
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .whereType<Map<String, dynamic>>()
-        .map(Service.fromJson)
-        .toList();
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final servicesRaw = decoded['services'];
+      if (servicesRaw is! List) return const [];
+      return servicesRaw
+          .whereType<Map<String, dynamic>>()
+          .map(Service.fromJson)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
   }
 
   Future<void> cacheBusinessEmployees({
@@ -118,8 +165,13 @@ class BusinessCacheService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       '$_employeePrefix$businessId',
-      jsonEncode(employees.map((employee) => employee.toJson()).toList()),
+      jsonEncode({
+        'cached_at': DateTime.now().toUtc().toIso8601String(),
+        'employees': employees.map((employee) => employee.toJson()).toList(),
+      }),
     );
+
+    await _evictOldEntries(prefs, _employeePrefix);
   }
 
   Future<List<Employee>> readBusinessEmployees(int businessId) async {
@@ -129,10 +181,16 @@ class BusinessCacheService {
       return const [];
     }
 
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .whereType<Map<String, dynamic>>()
-        .map(Employee.fromJson)
-        .toList();
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final employeesRaw = decoded['employees'];
+      if (employeesRaw is! List) return const [];
+      return employeesRaw
+          .whereType<Map<String, dynamic>>()
+          .map(Employee.fromJson)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
   }
 }

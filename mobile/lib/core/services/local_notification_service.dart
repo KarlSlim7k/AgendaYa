@@ -50,26 +50,38 @@ class LocalNotificationService {
       },
     );
 
-    final launchDetails = await _plugin.getNotificationAppLaunchDetails();
-    if (launchDetails?.didNotificationLaunchApp ?? false) {
-      _handleNotificationTap(launchDetails?.notificationResponse?.payload);
+    try {
+      final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+      if (launchDetails?.didNotificationLaunchApp ?? false) {
+        _handleNotificationTap(launchDetails?.notificationResponse?.payload);
+      }
+    } catch (e) {
+      // Ignore errors from getNotificationAppLaunchDetails
     }
 
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
+    try {
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.requestNotificationsPermission();
+    } catch (e) {
+      // Ignore permission request errors on Android
+    }
 
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin
-        >()
-        ?.requestPermissions(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
+    try {
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >()
+          ?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
+    } catch (e) {
+      // Ignore permission request errors on iOS
+    }
 
     _initialized = true;
   }
@@ -215,6 +227,9 @@ class LocalNotificationService {
   }
 
   int _reminderNotificationId(int appointmentId, int hoursBefore) {
+    if (appointmentId < 0) {
+      throw ArgumentError('appointmentId must be non-negative');
+    }
     final slot = hoursBefore == 24 ? 1 : 2;
     return 300000 + (appointmentId * 10) + slot;
   }

@@ -307,7 +307,12 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
           return const SizedBox.shrink();
         }
 
-        final Appointment next = upcoming.first;
+        final Appointment next;
+        try {
+          next = upcoming.first;
+        } catch (_) {
+          return const SizedBox.shrink();
+        }
         final dateLabel = DateFormat('EEE dd MMM, HH:mm', 'es').format(
           next.fechaHoraInicio.toLocal(),
         );
@@ -495,7 +500,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
                       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withOpacity(0.18),
+                        color: Colors.amber.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Text(

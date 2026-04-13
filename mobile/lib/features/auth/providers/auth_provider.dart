@@ -354,6 +354,7 @@ class AuthProvider with ChangeNotifier {
     _isAuthenticated = false;
     _errorMessage =
         'Debes verificar tu correo electrónico antes de continuar.';
+    notifyListeners();
   }
 
   void clearError() {

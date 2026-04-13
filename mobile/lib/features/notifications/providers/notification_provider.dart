@@ -24,19 +24,29 @@ class NotificationProvider with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _whatsAppRemindersEnabled =
-        await _preferencesService.getWhatsAppRemindersEnabled();
-    _browserNotificationsEnabled =
-        await _preferencesService.getBrowserNotificationsEnabled();
-    _logs = await _logService.getLogs();
+    try {
+      _whatsAppRemindersEnabled =
+          await _preferencesService.getWhatsAppRemindersEnabled();
+      _browserNotificationsEnabled =
+          await _preferencesService.getBrowserNotificationsEnabled();
+      _logs = await _logService.getLogs();
+    } catch (e) {
+      _whatsAppRemindersEnabled = false;
+      _browserNotificationsEnabled = true;
+      _logs = <NotificationDeliveryLog>[];
+    }
 
     _isLoading = false;
     notifyListeners();
   }
 
   Future<void> refreshLogs({int limit = 80}) async {
-    _logs = await _logService.getLogs(limit: limit);
-    notifyListeners();
+    try {
+      _logs = await _logService.getLogs(limit: limit);
+      notifyListeners();
+    } catch (e) {
+      // Keep existing logs on failure
+    }
   }
 
   Future<void> setWhatsAppRemindersEnabled(bool value) async {

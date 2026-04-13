@@ -51,7 +51,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       password: _passwordController.text,
       passwordConfirmation: _confirmPasswordController.text,
       telefono: _telefonoController.text.trim().isNotEmpty
-          ? InputValidators.normalizeMexicanPhone(_telefonoController.text)
+          ? InputValidators.normalizeMexicanPhone(_telefonoController.text.trim())
           : null,
       rememberSession: authProvider.rememberSession,
     );

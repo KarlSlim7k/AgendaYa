@@ -67,7 +67,7 @@ class AppEmptyView extends StatelessWidget {
 class AppErrorView extends StatelessWidget {
   const AppErrorView({
     super.key,
-    required this.message,
+    this.message = 'Ocurrió un error inesperado',
     this.onRetry,
   });
 
@@ -76,6 +76,8 @@ class AppErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final displayMessage = message.trim().isEmpty ? 'Ocurrió un error inesperado' : message;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -89,8 +91,9 @@ class AppErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              message,
+              displayMessage,
               textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),

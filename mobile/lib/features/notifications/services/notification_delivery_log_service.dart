@@ -60,10 +60,17 @@ class NotificationDeliveryLogService {
       return decoded
           .whereType<Map>()
           .map(
-            (item) => NotificationDeliveryLog.fromJson(
-              Map<String, dynamic>.from(item),
-            ),
+            (item) {
+              try {
+                return NotificationDeliveryLog.fromJson(
+                  Map<String, dynamic>.from(item),
+                );
+              } catch (_) {
+                return null;
+              }
+            },
           )
+          .whereType<NotificationDeliveryLog>()
           .toList();
     } catch (_) {
       return <NotificationDeliveryLog>[];

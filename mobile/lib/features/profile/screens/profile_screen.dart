@@ -137,7 +137,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                 }
 
                 if (!updated) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  if (!dialogContext.mounted) return;
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
                     SnackBar(
                       content: Text(
                         authProvider.errorMessage ??
@@ -254,14 +255,34 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _refreshAppointments() async {
-    await context.read<AppointmentProvider>().loadMyAppointments();
-    await context.read<NotificationProvider>().refreshLogs();
+    final appointmentProvider = context.read<AppointmentProvider>();
+    final notificationProvider = context.read<NotificationProvider>();
+    
+    await appointmentProvider.loadMyAppointments();
+    
+    if (!mounted) return;
+    await notificationProvider.refreshLogs();
   }
 
   Future<void> _toggleWhatsAppReminders(bool enabled) async {
-    await context
-        .read<NotificationProvider>()
-        .setWhatsAppRemindersEnabled(enabled);
+    try {
+      await context
+          .read<NotificationProvider>()
+          .setWhatsAppRemindersEnabled(enabled);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            enabled
+                ? 'Error al activar recordatorios por WhatsApp.'
+                : 'Error al desactivar recordatorios por WhatsApp.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
 
     if (!mounted) {
       return;
@@ -279,9 +300,24 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _toggleBrowserNotifications(bool enabled) async {
-    await context
-        .read<NotificationProvider>()
-        .setBrowserNotificationsEnabled(enabled);
+    try {
+      await context
+          .read<NotificationProvider>()
+          .setBrowserNotificationsEnabled(enabled);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            enabled
+                ? 'Error al activar notificaciones del navegador.'
+                : 'Error al desactivar notificaciones del navegador.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
 
     if (!mounted) {
       return;
@@ -589,7 +625,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       padding: const EdgeInsets.symmetric(horizontal: 20),
       alignment: Alignment.centerRight,
       decoration: BoxDecoration(
-        color: Colors.red.withOpacity(0.85),
+        color: Colors.red.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(12),
       ),
       child: const Row(
@@ -724,7 +760,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Theme.of(context).primaryColor.withOpacity(0.1),
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
       ),
       child: Column(
         children: [
@@ -756,8 +792,8 @@ class _ProfileScreenState extends State<ProfileScreen>
               isVerified ? 'Correo verificado' : 'Correo no verificado',
             ),
             backgroundColor: isVerified
-                ? Colors.green.withOpacity(0.18)
-                : Colors.orange.withOpacity(0.18),
+                ? Colors.green.withValues(alpha: 0.18)
+                : Colors.orange.withValues(alpha: 0.18),
           ),
         ],
       ),

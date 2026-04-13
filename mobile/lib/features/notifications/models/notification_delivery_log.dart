@@ -20,22 +20,36 @@ class NotificationDeliveryLog {
   final Map<String, dynamic> metadata;
 
   factory NotificationDeliveryLog.fromJson(Map<String, dynamic> json) {
+    final idRaw = json['id'];
+    final channelRaw = json['channel'];
+    final eventRaw = json['event'];
+    final statusRaw = json['status'];
     final createdAtRaw = json['created_at'];
-    final createdAt = createdAtRaw is String
-        ? DateTime.tryParse(createdAtRaw)
-        : null;
+
+    if (idRaw == null || channelRaw == null || eventRaw == null || statusRaw == null) {
+      throw const FormatException('Missing required field in NotificationDeliveryLog JSON');
+    }
+
+    final createdAt = createdAtRaw is String ? DateTime.tryParse(createdAtRaw) : null;
+    if (createdAtRaw != null && createdAt == null) {
+      throw const FormatException('Invalid created_at date format');
+    }
+
+    Map<String, dynamic> metadata = <String, dynamic>{};
+    final metadataRaw = json['metadata'];
+    if (metadataRaw is Map) {
+      metadata = Map<String, dynamic>.from(metadataRaw);
+    }
 
     return NotificationDeliveryLog(
-      id: json['id'] as String,
+      id: idRaw as String,
       appointmentId: (json['appointment_id'] as num?)?.toInt(),
-      channel: json['channel'] as String,
-      event: json['event'] as String,
-      status: json['status'] as String,
+      channel: channelRaw as String,
+      event: eventRaw as String,
+      status: statusRaw as String,
       message: json['message'] as String?,
       createdAt: createdAt ?? DateTime.now(),
-      metadata: json['metadata'] is Map<String, dynamic>
-          ? json['metadata'] as Map<String, dynamic>
-          : <String, dynamic>{},
+      metadata: metadata,
     );
   }
 

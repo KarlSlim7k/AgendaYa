@@ -40,6 +40,15 @@ class Appointment {
   });
 
   factory Appointment.fromJson(Map<String, dynamic> json) {
+    final customDataRaw = json['custom_data'];
+    final customData = customDataRaw is Map<String, dynamic>
+        ? customDataRaw
+        : (customDataRaw is Map ? Map<String, dynamic>.from(customDataRaw) : null);
+
+    final businessJson = json['business'];
+    final serviceJson = json['service'];
+    final employeeJson = json['employee'];
+
     return Appointment(
       id: json['id'] as int,
       businessId: json['business_id'] as int,
@@ -53,11 +62,11 @@ class Appointment {
       notasInternas: json['notas_internas'] as String?,
       motivoCancelacion: json['motivo_cancelacion'] as String?,
       codigoConfirmacion: json['codigo_confirmacion'] as String?,
-      customData: json['custom_data'] as Map<String, dynamic>?,
+      customData: customData,
       createdAt: DateTime.parse(json['created_at'] as String),
-      businessName: json['business']?['nombre'] as String?,
-      serviceName: json['service']?['nombre'] as String?,
-      employeeName: json['employee']?['nombre'] as String?,
+      businessName: businessJson is Map ? businessJson['nombre'] as String? : null,
+      serviceName: serviceJson is Map ? serviceJson['nombre'] as String? : null,
+      employeeName: employeeJson is Map ? employeeJson['nombre'] as String? : null,
     );
   }
 
@@ -72,8 +81,52 @@ class Appointment {
       'fecha_hora_fin': fechaHoraFin.toIso8601String(),
       'estado': estado,
       'notas_cliente': notasCliente,
+      'notas_internas': notasInternas,
+      'motivo_cancelacion': motivoCancelacion,
+      'codigo_confirmacion': codigoConfirmacion,
       'custom_data': customData,
+      'created_at': createdAt.toIso8601String(),
     };
+  }
+
+  Appointment copyWith({
+    int? id,
+    int? businessId,
+    int? userId,
+    int? serviceId,
+    int? employeeId,
+    DateTime? fechaHoraInicio,
+    DateTime? fechaHoraFin,
+    String? estado,
+    String? notasCliente,
+    String? notasInternas,
+    String? motivoCancelacion,
+    String? codigoConfirmacion,
+    Map<String, dynamic>? customData,
+    DateTime? createdAt,
+    String? businessName,
+    String? serviceName,
+    String? employeeName,
+  }) {
+    return Appointment(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      userId: userId ?? this.userId,
+      serviceId: serviceId ?? this.serviceId,
+      employeeId: employeeId ?? this.employeeId,
+      fechaHoraInicio: fechaHoraInicio ?? this.fechaHoraInicio,
+      fechaHoraFin: fechaHoraFin ?? this.fechaHoraFin,
+      estado: estado ?? this.estado,
+      notasCliente: notasCliente ?? this.notasCliente,
+      notasInternas: notasInternas ?? this.notasInternas,
+      motivoCancelacion: motivoCancelacion ?? this.motivoCancelacion,
+      codigoConfirmacion: codigoConfirmacion ?? this.codigoConfirmacion,
+      customData: customData ?? this.customData,
+      createdAt: createdAt ?? this.createdAt,
+      businessName: businessName ?? this.businessName,
+      serviceName: serviceName ?? this.serviceName,
+      employeeName: employeeName ?? this.employeeName,
+    );
   }
 
   bool get isPending => estado == 'pending';

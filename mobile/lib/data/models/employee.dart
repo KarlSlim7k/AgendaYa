@@ -41,4 +41,20 @@ class Employee {
       'foto_url': fotoUrl,
     };
   }
+
+  Employee copyWith({
+    int? id,
+    String? nombre,
+    String? email,
+    String? telefono,
+    String? fotoUrl,
+  }) {
+    return Employee(
+      id: id ?? this.id,
+      nombre: nombre ?? this.nombre,
+      email: email ?? this.email,
+      telefono: telefono ?? this.telefono,
+      fotoUrl: fotoUrl ?? this.fotoUrl,
+    );
+  }
 }

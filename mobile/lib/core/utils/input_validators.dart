@@ -54,12 +54,21 @@ class InputValidators {
 
   static String normalizeMexicanPhone(String value) {
     final digits = value.replaceAll(RegExp(r'\D'), '');
-    if (digits.startsWith('52') && digits.length >= 12) {
+    
+    if (digits.length >= 12 && digits.startsWith('52')) {
       return '+${digits.substring(0, 12)}';
+    }
+
+    if (digits.startsWith('52') && digits.length == 12) {
+      return '+52${digits.substring(2)}';
     }
 
     if (digits.length == 10) {
       return '+52$digits';
+    }
+
+    if (digits.startsWith('52') && digits.length > 12) {
+      return '+${digits.substring(0, 12)}';
     }
 
     return value.trim();

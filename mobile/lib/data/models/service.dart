@@ -77,4 +77,30 @@ class Service {
 
   String get precioFormateado => '\$${precio.toStringAsFixed(2)}';
   String get duracionFormateada => '$duracionMinutos min';
+
+  Service copyWith({
+    int? id,
+    int? businessId,
+    String? nombre,
+    String? descripcion,
+    int? duracionMinutos,
+    double? precio,
+    int? bufferPreMinutos,
+    int? bufferPostMinutos,
+    bool? activo,
+    Map<String, dynamic>? meta,
+  }) {
+    return Service(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      nombre: nombre ?? this.nombre,
+      descripcion: descripcion ?? this.descripcion,
+      duracionMinutos: duracionMinutos ?? this.duracionMinutos,
+      precio: precio ?? this.precio,
+      bufferPreMinutos: bufferPreMinutos ?? this.bufferPreMinutos,
+      bufferPostMinutos: bufferPostMinutos ?? this.bufferPostMinutos,
+      activo: activo ?? this.activo,
+      meta: meta ?? this.meta,
+    );
+  }
 }

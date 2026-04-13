@@ -129,36 +129,46 @@ class NotificationCoordinatorService {
         ),
       );
     } catch (error) {
-      await _logService.addLog(
-        NotificationDeliveryLog(
-          id: 'log_${DateTime.now().microsecondsSinceEpoch}_wa_fail_$hoursBefore',
-          appointmentId: appointment.id,
-          channel: 'whatsapp',
-          event: event,
-          status: 'fallido',
-          message: 'WhatsApp no disponible. Se activa fallback por email.',
-          createdAt: DateTime.now(),
-          metadata: {
-            'error': error.toString(),
-          },
-        ),
-      );
+      bool fallbackSent = false;
+      try {
+        await _logService.addLog(
+          NotificationDeliveryLog(
+            id: 'log_${DateTime.now().microsecondsSinceEpoch}_wa_fail_$hoursBefore',
+            appointmentId: appointment.id,
+            channel: 'whatsapp',
+            event: event,
+            status: 'fallido',
+            message: 'WhatsApp no disponible. Se activa fallback por email.',
+            createdAt: DateTime.now(),
+            metadata: {
+              'error': error.toString(),
+            },
+          ),
+        );
 
-      await _logService.addLog(
-        NotificationDeliveryLog(
-          id: 'log_${DateTime.now().microsecondsSinceEpoch}_fallback_$hoursBefore',
-          appointmentId: appointment.id,
-          channel: 'email',
-          event: 'fallback_email',
-          status: 'enviado',
-          message: 'Fallback a email aplicado por falla de WhatsApp.',
-          createdAt: DateTime.now(),
-          metadata: {
-            'source_event': event,
-            'hours_before': hoursBefore,
-          },
-        ),
-      );
+        await _logService.addLog(
+          NotificationDeliveryLog(
+            id: 'log_${DateTime.now().microsecondsSinceEpoch}_fallback_$hoursBefore',
+            appointmentId: appointment.id,
+            channel: 'email',
+            event: 'fallback_email',
+            status: 'enviado',
+            message: 'Fallback a email aplicado por falla de WhatsApp.',
+            createdAt: DateTime.now(),
+            metadata: {
+              'source_event': event,
+              'hours_before': hoursBefore,
+            },
+          ),
+        );
+        fallbackSent = true;
+      } catch (logError) {
+        // Silent fail for logging
+      }
+
+      if (!fallbackSent) {
+        return;
+      }
     }
   }
 }

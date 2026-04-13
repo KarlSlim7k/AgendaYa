@@ -27,6 +27,12 @@ class BiometricAuthService {
       return false;
     }
 
+    final List<BiometricType> availableBiometrics =
+        await _localAuth.getAvailableBiometrics();
+    if (availableBiometrics.isEmpty) {
+      return false;
+    }
+
     return _localAuth.authenticate(
       localizedReason: reason,
       options: const AuthenticationOptions(

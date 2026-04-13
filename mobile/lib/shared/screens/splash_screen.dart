@@ -35,14 +35,17 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     if (authProvider.isAuthenticated) {
-      await _notificationCoordinatorService.processPendingLocalReminders();
-
       final unlocked = await authProvider.requireBiometricUnlockIfNeeded();
       if (!mounted) {
         return;
       }
 
       if (!unlocked) {
+        // Clear error after showing it briefly, then logout
+        await Future.delayed(const Duration(milliseconds: 100));
+        if (!mounted) {
+          return;
+        }
         await authProvider.logout();
         if (!mounted) {
           return;
@@ -52,6 +55,7 @@ class _SplashScreenState extends State<SplashScreen> {
         return;
       }
 
+      await _notificationCoordinatorService.processPendingLocalReminders();
       Navigator.of(context).pushReplacementNamed(AppRoutes.home);
     } else {
       Navigator.of(context).pushReplacementNamed(AppRoutes.login);

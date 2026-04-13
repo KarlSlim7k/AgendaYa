@@ -33,10 +33,11 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     final rawName = json['name'] ?? json['nombre'] ?? '';
+    final rawEmail = json['email'] as String?;
     return User(
       id: json['id'] as int,
       name: rawName is String ? rawName : rawName.toString(),
-      email: json['email'] as String,
+      email: rawEmail ?? '',
       telefono: json['telefono'] as String?,
       emailVerifiedAt: json['email_verified_at'] != null
           ? DateTime.parse(json['email_verified_at'] as String)

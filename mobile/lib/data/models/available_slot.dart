@@ -94,10 +94,12 @@ class AvailableSlot {
         (json['employee_id'] as num?)?.toInt() ??
         (json['empleado_id'] as num?)?.toInt();
 
+    final employeeJson = json['employee'];
+    final empleadoJson = json['empleado'];
     final employeeName =
         json['employee_name'] as String? ??
-        json['employee']?['nombre'] as String? ??
-        json['empleado']?['nombre'] as String?;
+        (employeeJson is Map ? employeeJson['nombre'] as String? : null) ??
+        (empleadoJson is Map ? empleadoJson['nombre'] as String? : null);
 
     return AvailableSlot(
       startAt: start,

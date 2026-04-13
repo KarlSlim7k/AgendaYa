@@ -77,11 +77,14 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    final response = await _apiClient.post(ApiConstants.logout);
-    _apiClient.handleResponse(response);
-    
-    // Limpiar token local
-    await _apiClient.clearToken();
+    try {
+      final response = await _apiClient.post(ApiConstants.logout);
+      _apiClient.handleResponse(response);
+    } catch (_) {
+      // API logout failed - clear local session anyway
+    } finally {
+      await _apiClient.clearToken();
+    }
   }
 
   Future<User> getProfile() async {

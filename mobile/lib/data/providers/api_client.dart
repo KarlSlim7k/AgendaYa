@@ -95,7 +95,11 @@ class ApiClient {
   Future<http.Response> post(String endpoint, {Map<String, dynamic>? body}) async {
     final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
     final headers = await _getHeaders();
-    
+
+    if (body == null) {
+      headers.remove('Content-Type');
+    }
+
     return await _httpClient.post(
       uri,
       headers: headers,
@@ -155,6 +159,34 @@ class ApiClient {
       }
 
       throw const FormatException('La respuesta de API no es un objeto JSON válido.');
+    } else if (response.statusCode == 401) {
+      throw Exception(AppConstants.unauthorizedError);
+    } else if (response.statusCode >= 500) {
+      throw Exception(AppConstants.serverError);
+    } else {
+      if (decodedBody is Map<String, dynamic>) {
+        throw Exception(_extractErrorMessage(decodedBody));
+      }
+
+      throw Exception('Error desconocido');
+    }
+  }
+
+  List<dynamic> handleListResponse(http.Response response) {
+    final decodedBody = _decodeResponseBody(response.body);
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (decodedBody is List) {
+        return decodedBody;
+      }
+
+      if (decodedBody is Map<String, dynamic>) {
+        if (decodedBody['data'] is List) {
+          return decodedBody['data'] as List;
+        }
+      }
+
+      throw const FormatException('La respuesta de API no es una lista JSON válida.');
     } else if (response.statusCode == 401) {
       throw Exception(AppConstants.unauthorizedError);
     } else if (response.statusCode >= 500) {

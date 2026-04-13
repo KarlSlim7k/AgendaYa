@@ -18,6 +18,7 @@ class SlotCacheService {
   static const String _prefix = 'slot_cache_v1_';
   static const String _indexKey = 'slot_cache_v1_index';
   static const Duration _ttl = Duration(minutes: 5);
+  static const int _maxCacheEntries = 100;
 
   Future<void> writeSlots({
     required int businessId,
@@ -55,6 +56,41 @@ class SlotCacheService {
       index.add(key);
       await prefs.setStringList(_indexKey, index);
     }
+
+    if (index.length > _maxCacheEntries) {
+      await _evictOldEntries(prefs, index);
+    }
+  }
+
+  Future<void> _evictOldEntries(SharedPreferences prefs, List<String> index) async {
+    final entries = <String, DateTime>{};
+
+    for (final key in index) {
+      final raw = prefs.getString(key);
+      if (raw == null) continue;
+      try {
+        final payload = jsonDecode(raw) as Map<String, dynamic>;
+        final cachedAt = payload['cached_at'] is String
+            ? DateTime.tryParse(payload['cached_at'] as String)
+            : null;
+        if (cachedAt != null) {
+          entries[key] = cachedAt;
+        }
+      } catch (_) {}
+    }
+
+    if (entries.length <= _maxCacheEntries) return;
+
+    final sorted = entries.entries.toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+
+    final toRemove = sorted.take(entries.length - _maxCacheEntries).map((e) => e.key);
+    for (final key in toRemove) {
+      await prefs.remove(key);
+    }
+
+    final updated = index.where((entry) => !toRemove.contains(entry)).toList();
+    await prefs.setStringList(_indexKey, updated);
   }
 
   Future<SlotCacheResult?> readSlots({

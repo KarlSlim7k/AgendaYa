@@ -74,4 +74,32 @@ class Business {
       'created_at': createdAt?.toIso8601String(),
     };
   }
+
+  Business copyWith({
+    int? id,
+    String? nombre,
+    String? descripcion,
+    String? telefono,
+    String? email,
+    String? categoria,
+    String? estado,
+    List<BusinessLocation>? locations,
+    int? totalServices,
+    int? totalEmployees,
+    DateTime? createdAt,
+  }) {
+    return Business(
+      id: id ?? this.id,
+      nombre: nombre ?? this.nombre,
+      descripcion: descripcion ?? this.descripcion,
+      telefono: telefono ?? this.telefono,
+      email: email ?? this.email,
+      categoria: categoria ?? this.categoria,
+      estado: estado ?? this.estado,
+      locations: locations ?? this.locations,
+      totalServices: totalServices ?? this.totalServices,
+      totalEmployees: totalEmployees ?? this.totalEmployees,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 }

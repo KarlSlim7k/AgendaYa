@@ -203,41 +203,46 @@ class BusinessProvider extends ChangeNotifier {
     notifyListeners();
 
     Business? business;
-    List<Service> services = const [];
-    List<Employee> employees = const [];
+    List<Service> services = [];
+    List<Employee> employees = [];
     bool usedCache = false;
 
     try {
-      business = await _businessService.getBusinessDetail(businessId);
-      await _businessCacheService.cacheBusinessDetail(business);
+      final results = await Future.wait([
+        _fetchBusinessDetail(businessId),
+        _fetchBusinessServices(businessId),
+        _fetchBusinessEmployees(businessId),
+      ]);
+
+      business = results[0] as Business?;
+      services = results[1] as List<Service>;
+      employees = results[2] as List<Employee>;
     } catch (e) {
-      business = await _businessCacheService.readBusinessDetail(businessId);
-      usedCache = business != null;
-      if (business == null) {
-        _detailErrorMessage = e.toString().replaceAll('Exception: ', '');
-      }
+      final err = e as Exception;
+      _detailErrorMessage = err.toString().replaceAll('Exception: ', '');
     }
 
-    try {
-      services = await _businessService.getBusinessServices(businessId);
-      await _businessCacheService.cacheBusinessServices(
-        businessId: businessId,
-        services: services,
-      );
-    } catch (_) {
-      services = await _businessCacheService.readBusinessServices(businessId);
-      usedCache = usedCache || services.isNotEmpty;
+    if (business == null) {
+      try {
+        business = await _businessCacheService.readBusinessDetail(businessId);
+        if (business != null) {
+          usedCache = true;
+        }
+      } catch (_) {}
     }
 
-    try {
-      employees = await _businessService.getBusinessEmployees(businessId);
-      await _businessCacheService.cacheBusinessEmployees(
-        businessId: businessId,
-        employees: employees,
-      );
-    } catch (_) {
-      employees = await _businessCacheService.readBusinessEmployees(businessId);
-      usedCache = usedCache || employees.isNotEmpty;
+    if (business != null && services.isEmpty) {
+      try {
+        services = await _businessCacheService.readBusinessServices(businessId);
+        if (services.isNotEmpty) usedCache = true;
+      } catch (_) {}
+    }
+
+    if (business != null && employees.isEmpty) {
+      try {
+        employees = await _businessCacheService.readBusinessEmployees(businessId);
+        if (employees.isNotEmpty) usedCache = true;
+      } catch (_) {}
     }
 
     _selectedBusiness = business;
@@ -251,6 +256,60 @@ class BusinessProvider extends ChangeNotifier {
 
     _isDetailLoading = false;
     notifyListeners();
+  }
+
+  Future<Business?> _fetchBusinessDetail(int businessId) async {
+    try {
+      final business = await _businessService.getBusinessDetail(businessId);
+      try {
+        await _businessCacheService.cacheBusinessDetail(business);
+      } catch (_) {}
+      return business;
+    } catch (e) {
+      try {
+        final cached = await _businessCacheService.readBusinessDetail(businessId);
+        if (cached != null) return cached;
+      } catch (_) {}
+      rethrow;
+    }
+  }
+
+  Future<List<Service>> _fetchBusinessServices(int businessId) async {
+    try {
+      final services = await _businessService.getBusinessServices(businessId);
+      try {
+        await _businessCacheService.cacheBusinessServices(
+          businessId: businessId,
+          services: services,
+        );
+      } catch (_) {}
+      return services;
+    } catch (e) {
+      try {
+        final cached = await _businessCacheService.readBusinessServices(businessId);
+        if (cached.isNotEmpty) return cached;
+      } catch (_) {}
+      return [];
+    }
+  }
+
+  Future<List<Employee>> _fetchBusinessEmployees(int businessId) async {
+    try {
+      final employees = await _businessService.getBusinessEmployees(businessId);
+      try {
+        await _businessCacheService.cacheBusinessEmployees(
+          businessId: businessId,
+          employees: employees,
+        );
+      } catch (_) {}
+      return employees;
+    } catch (e) {
+      try {
+        final cached = await _businessCacheService.readBusinessEmployees(businessId);
+        if (cached.isNotEmpty) return cached;
+      } catch (_) {}
+      return [];
+    }
   }
 
   Future<void> getBusinessDetail(int businessId) {
