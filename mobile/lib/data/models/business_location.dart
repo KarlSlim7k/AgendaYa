@@ -27,19 +27,37 @@ class BusinessLocation {
     final activoRaw = json['activo'];
 
     return BusinessLocation(
-      id: (json['id'] as num?)?.toInt() ?? 0,
+      id: _toInt(json['id']) ?? 0,
       nombre: (json['nombre'] ?? 'Sucursal') as String,
       direccion: (json['direccion'] ?? '') as String,
       ciudad: (json['ciudad'] ?? '') as String,
-      estado: (json['estado'] ?? '') as String,
+      estado: (json['estado'] ?? json['estado_geografico'] ?? '') as String,
       codigoPostal: (json['codigo_postal'] ?? '') as String,
       telefono: json['telefono'] as String?,
-      latitud: json['latitud'] != null ? (json['latitud'] as num).toDouble() : null,
-      longitud: json['longitud'] != null ? (json['longitud'] as num).toDouble() : null,
+      latitud: _toDouble(json['latitud']),
+      longitud: _toDouble(json['longitud']),
       activo: activoRaw is bool
           ? activoRaw
-          : ((activoRaw as num?)?.toInt() ?? 1) == 1,
+          : ((_toInt(activoRaw)) ?? 1) == 1,
     );
+  }
+
+  static int? _toInt(dynamic v) {
+    if (v == null) return null;
+    if (v is int) return v;
+    if (v is double) return v.toInt();
+    if (v is String) return int.tryParse(v);
+    if (v is num) return v.toInt();
+    return null;
+  }
+
+  static double? _toDouble(dynamic v) {
+    if (v == null) return null;
+    if (v is double) return v;
+    if (v is int) return v.toDouble();
+    if (v is String) return double.tryParse(v);
+    if (v is num) return v.toDouble();
+    return null;
   }
 
   Map<String, dynamic> toJson() {

@@ -1,5 +1,12 @@
 import 'business_location.dart';
 
+int? _parseNum(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value);
+  return null;
+}
+
 class Business {
   final int id;
   final String nombre;
@@ -44,8 +51,8 @@ class Business {
           .map(BusinessLocation.fromJson)
               .toList()
           : [],
-      totalServices: (json['total_services'] as num?)?.toInt(),
-      totalEmployees: (json['total_employees'] as num?)?.toInt(),
+      totalServices: _parseNum(json['total_services']),
+      totalEmployees: _parseNum(json['total_employees']),
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,

@@ -27,19 +27,37 @@ class Service {
     final activoRaw = json['activo'];
 
     return Service(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      businessId: (json['business_id'] as num?)?.toInt() ?? 0,
+      id: _toInt(json['id']) ?? 0,
+      businessId: _toInt(json['business_id']) ?? 0,
       nombre: (json['nombre'] ?? 'Servicio') as String,
       descripcion: json['descripcion'] as String?,
-      duracionMinutos: (json['duracion_minutos'] as num?)?.toInt() ?? 0,
-      precio: (json['precio'] as num?)?.toDouble() ?? 0,
-      bufferPreMinutos: (json['buffer_pre_minutos'] as num?)?.toInt() ?? 0,
-      bufferPostMinutos: (json['buffer_post_minutos'] as num?)?.toInt() ?? 0,
+      duracionMinutos: _toInt(json['duracion_minutos']) ?? 0,
+      precio: _toDouble(json['precio']) ?? 0,
+      bufferPreMinutos: _toInt(json['buffer_pre_minutos']) ?? 0,
+      bufferPostMinutos: _toInt(json['buffer_post_minutos']) ?? 0,
       activo: activoRaw is bool
           ? activoRaw
-          : ((activoRaw as num?)?.toInt() ?? 1) == 1,
+          : ((_toInt(activoRaw)) ?? 1) == 1,
       meta: json['meta'] as Map<String, dynamic>?,
     );
+  }
+
+  static int? _toInt(dynamic v) {
+    if (v == null) return null;
+    if (v is int) return v;
+    if (v is double) return v.toInt();
+    if (v is String) return int.tryParse(v);
+    if (v is num) return v.toInt();
+    return null;
+  }
+
+  static double? _toDouble(dynamic v) {
+    if (v == null) return null;
+    if (v is double) return v;
+    if (v is int) return v.toDouble();
+    if (v is String) return double.tryParse(v);
+    if (v is num) return v.toDouble();
+    return null;
   }
 
   Map<String, dynamic> toJson() {

@@ -15,12 +15,21 @@ class Employee {
 
   factory Employee.fromJson(Map<String, dynamic> json) {
     return Employee(
-      id: (json['id'] as num?)?.toInt() ?? 0,
+      id: _toInt(json['id']) ?? 0,
       nombre: (json['nombre'] ?? json['name'] ?? 'Sin nombre') as String,
       email: json['email'] as String?,
       telefono: json['telefono'] as String?,
       fotoUrl: (json['foto_url'] ?? json['avatar_url'] ?? json['foto']) as String?,
     );
+  }
+
+  static int? _toInt(dynamic v) {
+    if (v == null) return null;
+    if (v is int) return v;
+    if (v is double) return v.toInt();
+    if (v is String) return int.tryParse(v);
+    if (v is num) return v.toInt();
+    return null;
   }
 
   Map<String, dynamic> toJson() {
