@@ -49,6 +49,7 @@ class PermissionMiddleware
                 ->where('bur.business_id', $businessId)
                 ->whereIn('p.'.$permNameCol, $requiredPermissions)
                 ->when(Schema::hasColumn('business_user_roles', 'deleted_at'), fn($q) => $q->whereNull('bur.deleted_at'))
+                ->when($user->hasRoleInBusiness('NEGOCIO_MANAGER', $businessId) && $user->current_location_id, fn($q) => $q->where('bur.location_id', $user->current_location_id))
                 ->select('p.'.$permNameCol.' as permission_name')
                 ->get()
                 ->pluck('permission_name')

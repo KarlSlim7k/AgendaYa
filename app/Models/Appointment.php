@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\ScopeByLocation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,7 @@ class Appointment extends Model
 
     protected $fillable = [
         'business_id',
+        'location_id',
         'user_id',
         'employee_id',
         'service_id',
@@ -69,14 +71,18 @@ class Appointment extends Model
                 $builder->where('business_id', auth()->user()->current_business_id);
             }
         });
+
+        static::addGlobalScope(new ScopeByLocation());
     }
 
-    /**
-     * Relación: Cita pertenece a un Negocio
-     */
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class);
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(BusinessLocation::class);
     }
 
     /**

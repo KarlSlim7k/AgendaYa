@@ -8,6 +8,9 @@ use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\ReportsController;
+use App\Http\Controllers\Manager\StaffController;
+use App\Http\Controllers\Manager\LocationMetricsController;
+use App\Http\Controllers\Manager\LocationReportsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -81,6 +84,28 @@ Route::middleware('auth:sanctum')->group(function () {
         // Actualizar/eliminar templates y excepciones
         Route::put('/schedules/{template}', [ScheduleController::class, 'updateTemplate']);
         Route::delete('/exceptions/{exception}', [ScheduleController::class, 'destroyException']);
+
+        // Manager - Staff
+        Route::middleware('role:NEGOCIO_MANAGER')->prefix('manager')->group(function () {
+            Route::apiResource('staff', StaffController::class)->only(['index', 'store', 'update', 'destroy']);
+        });
+
+        // Manager - Location Metrics & Reports
+        Route::prefix('manager')->middleware('role:NEGOCIO_MANAGER')->group(function () {
+            Route::get('/dashboard', [LocationMetricsController::class, 'dashboard']);
+            Route::get('/appointments', [LocationMetricsController::class, 'appointments']);
+            Route::get('/kpis', [LocationMetricsController::class, 'kpis']);
+            Route::get('/chart-data', [LocationMetricsController::class, 'chartData']);
+
+            Route::get('/reports/appointments', [LocationReportsController::class, 'appointments']);
+            Route::get('/reports/revenue', [LocationReportsController::class, 'revenue']);
+            Route::get('/reports/employees', [LocationReportsController::class, 'employees']);
+            Route::get('/reports/cancellations', [LocationReportsController::class, 'cancellations']);
+            Route::get('/export/appointments', [LocationReportsController::class, 'exportAppointments']);
+            Route::get('/export/revenue', [LocationReportsController::class, 'exportRevenue']);
+            Route::get('/export/employees', [LocationReportsController::class, 'exportEmployees']);
+            Route::get('/export/cancellations', [LocationReportsController::class, 'exportCancellations']);
+        });
 
         // Reportes y métricas
         Route::prefix('business')->group(function () {

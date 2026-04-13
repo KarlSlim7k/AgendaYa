@@ -2,16 +2,29 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Gate;
+use App\Models\Appointment;
+use App\Models\BusinessLocation;
+use App\Models\Employee;
+use App\Models\Service;
+use App\Policies\BusinessLocationPolicy;
+use App\Policies\EmployeePolicy;
+use App\Policies\ServicePolicy;
+use App\Services\ReportsService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Foundation\ViteManifestNotFoundException;
-use Illuminate\Support\Facades\Log;
 
 class AppServiceProvider extends ServiceProvider
 {
+    protected $policies = [
+        Employee::class => EmployeePolicy::class,
+        BusinessLocation::class => BusinessLocationPolicy::class,
+        Service::class => ServicePolicy::class,
+    ];
+
     /**
      * Register any application services.
      */
@@ -52,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
         // Estos Gates temporales permiten todas las operaciones para desarrollo
         $permissions = [
             'servicio.read',
-            'servicio.create', 
+            'servicio.create',
             'servicio.update',
             'servicio.delete',
             'empleado.read',
@@ -70,11 +83,11 @@ class AppServiceProvider extends ServiceProvider
         ];
 
         foreach ($permissions as $permission) {
-            Gate::define($permission, fn($user) => true);
+            Gate::define($permission, fn ($user) => true);
         }
 
         Gate::define('platform-admin', function ($user) {
-            if (!$user) {
+            if (! $user) {
                 return false;
             }
 
@@ -105,7 +118,7 @@ class AppServiceProvider extends ServiceProvider
                 return true;
             }
 
-            if (!Schema::hasTable('platform_admins')) {
+            if (! Schema::hasTable('platform_admins')) {
                 return false;
             }
 
@@ -131,13 +144,40 @@ class AppServiceProvider extends ServiceProvider
             return $platformAdminQuery->exists();
         });
 
+        Appointment::created(function (Appointment $appointment) {
+            if ($appointment->business_id && $appointment->location_id) {
+                app(ReportsService::class)->invalidateLocationCache(
+                    $appointment->business_id,
+                    $appointment->location_id
+                );
+            }
+        });
+
+        Appointment::updated(function (Appointment $appointment) {
+            if ($appointment->business_id && $appointment->location_id) {
+                app(ReportsService::class)->invalidateLocationCache(
+                    $appointment->business_id,
+                    $appointment->location_id
+                );
+            }
+        });
+
+        Appointment::deleted(function (Appointment $appointment) {
+            if ($appointment->business_id && $appointment->location_id) {
+                app(ReportsService::class)->invalidateLocationCache(
+                    $appointment->business_id,
+                    $appointment->location_id
+                );
+            }
+        });
+
         // #region agent log
         // Instrumentación para debug: Verificar configuración de Vite
         try {
             $viteInstance = app(\Illuminate\Foundation\Vite::class);
             $buildDir = 'build';
-            $manifestPath = public_path($buildDir . '/manifest.json');
-            
+            $manifestPath = public_path($buildDir.'/manifest.json');
+
             Log::info('Vite Debug - Verificando manifest', [
                 'sessionId' => 'debug-session',
                 'runId' => 'initial',

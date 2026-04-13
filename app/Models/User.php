@@ -46,6 +46,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'foto_perfil_url',
         'current_business_id',
+        'current_location_id',
     ];
 
     /**
@@ -106,24 +107,45 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Verificar si el usuario tiene un rol específico en un negocio.
+     * Obtener la sucursal activa actual del usuario.
      */
-    public function hasRoleInBusiness(string $roleName, int $businessId): bool
+    public function currentLocation()
     {
-        return $this->businessRoles()
-            ->whereHas('role', fn($q) => $q->where('nombre', $roleName))
-            ->where('business_id', $businessId)
-            ->exists();
+        return $this->belongsTo(BusinessLocation::class, 'current_location_id');
     }
 
-    /**
-     * Verificar si el usuario tiene un permiso específico en un negocio.
-     */
-    public function hasPermissionInBusiness(string $permissionName, int $businessId): bool
+    public function getManagerLocationId(): ?int
     {
-        return $this->businessRoles()
+        if ($this->hasRoleInBusiness('NEGOCIO_MANAGER', $this->current_business_id)) {
+            return $this->current_location_id;
+        }
+
+        return null;
+    }
+
+    public function hasRoleInBusiness(string $roleName, int $businessId, ?int $locationId = null): bool
+    {
+        $query = $this->businessRoles()
+            ->whereHas('role', fn($q) => $q->where('nombre', $roleName))
+            ->where('business_id', $businessId);
+
+        if ($locationId !== null) {
+            $query->where('location_id', $locationId);
+        }
+
+        return $query->exists();
+    }
+
+    public function hasPermissionInBusiness(string $permissionName, int $businessId, ?int $locationId = null): bool
+    {
+        $query = $this->businessRoles()
             ->where('business_id', $businessId)
-            ->whereHas('role.permissions', fn($q) => $q->where('nombre', $permissionName))
-            ->exists();
+            ->whereHas('role.permissions', fn($q) => $q->where('nombre', $permissionName));
+
+        if ($locationId !== null) {
+            $query->where('location_id', $locationId);
+        }
+
+        return $query->exists();
     }
 }

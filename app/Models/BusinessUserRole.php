@@ -37,6 +37,7 @@ class BusinessUserRole extends Model
         'user_id',
         'business_id',
         'role_id',
+        'location_id',
         'assigned_by',
         'asignado_el',
     ];
@@ -63,10 +64,17 @@ class BusinessUserRole extends Model
             }
         });
 
-        // Auto-asignar fecha de asignación al crear
         static::creating(function ($model) {
             if (!$model->asignado_el) {
                 $model->asignado_el = now();
+            }
+
+            if ($model->role && $model->role->nombre === 'NEGOCIO_MANAGER' && $model->location_id === null) {
+                \Illuminate\Support\Facades\Log::warning('NEGOCIO_MANAGER created without location_id', [
+                    'user_id' => $model->user_id,
+                    'business_id' => $model->business_id,
+                    'role_id' => $model->role_id,
+                ]);
             }
         });
     }
@@ -95,9 +103,11 @@ class BusinessUserRole extends Model
         return $this->belongsTo(Role::class);
     }
 
-    /**
-     * Usuario que asignó el rol.
-     */
+    public function location()
+    {
+        return $this->belongsTo(BusinessLocation::class);
+    }
+
     public function assignedBy()
     {
         return $this->belongsTo(User::class, 'assigned_by');

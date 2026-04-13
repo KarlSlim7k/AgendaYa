@@ -17,6 +17,11 @@ use App\Livewire\Employees\EmployeesList;
 use App\Livewire\Employees\CreateEditEmployee;
 use App\Livewire\Schedule\ManageSchedule;
 use App\Livewire\Schedule\ManageExceptions;
+use App\Livewire\Manager\ManagerDashboard;
+use App\Livewire\Manager\ManagerLocationDetail;
+use App\Livewire\Manager\ManagerStaffList;
+use App\Livewire\Manager\ManagerStaffCreate;
+use App\Livewire\Manager\ManagerReports;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -31,8 +36,19 @@ Route::get('/booking/{businessSlug}', \App\Livewire\PublicBooking\BookingPage::c
 Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard principal - redirige segun rol
     Route::get('/dashboard', function (Request $request) {
-        if (Gate::forUser($request->user())->allows('platform-admin')) {
+        $user = $request->user();
+
+        if (Gate::forUser($user)->allows('platform-admin')) {
             return redirect()->route('admin.dashboard');
+        }
+
+        $userRole = $user->businessRoles()
+            ->where('business_id', $user->current_business_id)
+            ->with('role')
+            ->first()?->role?->nombre ?? 'USUARIO_FINAL';
+
+        if ($userRole === 'NEGOCIO_MANAGER') {
+            return redirect()->route('business.manager.dashboard');
         }
 
         return redirect()->route('business.dashboard');
@@ -60,6 +76,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/holidays', HolidaysList::class)->name('holidays.index');
             Route::get('/locations', LocationsList::class)->name('locations.index');
             Route::get('/reports', AppointmentsReport::class)->name('reports.index');
+        });
+
+    // Rutas de NEGOCIO_MANAGER (panel de sucursal)
+    Route::prefix('business/manager')
+        ->name('business.manager.')
+        ->middleware(['auth', 'role:NEGOCIO_MANAGER'])
+        ->group(function () {
+            Route::get('/dashboard', ManagerDashboard::class)->name('dashboard');
+            Route::get('/location', ManagerLocationDetail::class)->name('location');
+            Route::get('/staff', ManagerStaffList::class)->name('staff');
+            Route::get('/staff/create', ManagerStaffCreate::class)->name('staff.create');
+            Route::get('/reports', ManagerReports::class)->name('reports');
         });
 
     // Perfil de usuario

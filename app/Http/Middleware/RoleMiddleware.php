@@ -109,6 +109,37 @@ class RoleMiddleware
             $hasRoleInContext = $contextQuery->exists();
         }
 
+        if ($hasRoleInContext && $rolesTablesAvailable) {
+            $hasCurrentLocationId = Schema::hasColumn('users', 'current_location_id');
+            $isManager = collect($roles)->contains('NEGOCIO_MANAGER');
+
+            if ($isManager && $hasCurrentLocationId) {
+                $effectiveLocationId = $user->current_location_id;
+
+                if (empty($effectiveLocationId)) {
+                    $managerLocationRow = DB::table('business_user_roles as bur')
+                        ->join('roles as r', 'r.id', '=', 'bur.role_id')
+                        ->where('bur.user_id', $user->id)
+                        ->where('r.'.$roleNameColumn, 'NEGOCIO_MANAGER')
+                        ->where('bur.business_id', $effectiveBusinessId)
+                        ->when(Schema::hasColumn('business_user_roles', 'deleted_at'), fn($q) => $q->whereNull('bur.deleted_at'))
+                        ->whereNotNull('bur.location_id')
+                        ->select('bur.location_id')
+                        ->first();
+
+                    if ($managerLocationRow) {
+                        $effectiveLocationId = $managerLocationRow->location_id;
+                        DB::table('users')
+                            ->where('id', $user->id)
+                            ->update(['current_location_id' => $effectiveLocationId]);
+                        $user->current_location_id = $effectiveLocationId;
+                    } else {
+                        abort(403, 'No tienes una sucursal asignada. Contacta al administrador del negocio.');
+                    }
+                }
+            }
+        }
+
         // Compatibilidad: el esquema actual mantiene business_id como obligatorio.
         $hasAnyPlatformRole = false;
         if ($roleNames->contains('PLATAFORMA_ADMIN')) {

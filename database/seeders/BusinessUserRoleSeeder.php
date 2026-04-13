@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Business;
+use App\Models\BusinessLocation;
 use App\Models\BusinessUserRole;
 use App\Models\Role;
 use App\Models\User;
@@ -40,11 +41,13 @@ class BusinessUserRoleSeeder extends Seeder
         // Asignar NEGOCIO_MANAGER a algunas sucursales (usuarios 5-6)
         $estilos = $businesses->where('nombre', 'Estilos Modernos')->first();
         if ($estilos) {
+            $estilosLocation = BusinessLocation::where('business_id', $estilos->id)->where('activo', true)->first();
             BusinessUserRole::create([
                 'user_id' => $users[4]->id,
                 'business_id' => $estilos->id,
                 'role_id' => $roleManager->id,
-                'assigned_by' => $users[0]->id, // Asignado por el admin
+                'location_id' => $estilosLocation?->id,
+                'assigned_by' => $users[0]->id,
                 'asignado_el' => now()->subDays(rand(15, 45)),
             ]);
             $assignedCount++;
@@ -52,10 +55,12 @@ class BusinessUserRoleSeeder extends Seeder
 
         $clinica = $businesses->where('nombre', 'Clínica San Rafael')->first();
         if ($clinica) {
+            $clinicaLocation = BusinessLocation::where('business_id', $clinica->id)->where('activo', true)->first();
             BusinessUserRole::create([
                 'user_id' => $users[5]->id,
                 'business_id' => $clinica->id,
                 'role_id' => $roleManager->id,
+                'location_id' => $clinicaLocation?->id,
                 'assigned_by' => $users[1]->id,
                 'asignado_el' => now()->subDays(rand(15, 45)),
             ]);
