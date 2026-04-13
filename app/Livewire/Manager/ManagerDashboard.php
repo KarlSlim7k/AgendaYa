@@ -5,8 +5,6 @@ namespace App\Livewire\Manager;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Models\Appointment;
 use App\Models\BusinessLocation;
-use App\Models\Employee;
-use App\Models\Service;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -16,23 +14,41 @@ class ManagerDashboard extends Component
     use UsesBusinessLayout;
 
     public $selectedPeriod = 'week';
+
     public $locationId;
+
     public $totalAppointments = 0;
+
     public $confirmedAppointments = 0;
+
     public $completedAppointments = 0;
+
     public $cancelledAppointments = 0;
+
     public $noShowCount = 0;
+
     public $revenue = 0;
+
     public $uniqueClients = 0;
+
     public $cancellationRate = 0;
+
     public $noShowRate = 0;
+
     public $occupancyRate = 0;
+
     public $avgTicket = 0;
+
     public $todayAppointments = [];
+
     public $upcomingAppointments = [];
+
     public $topServices = [];
+
     public $employeePerformance = [];
+
     public $appointmentsByStatus = [];
+
     public $locationName = '';
 
     public function mount()
@@ -40,10 +56,10 @@ class ManagerDashboard extends Component
         $user = auth()->user();
         $this->locationId = $user->current_location_id;
 
-        if (!$this->locationId) {
+        if (! $this->locationId) {
             $roleRecord = $user->businessRoles()
                 ->where('business_id', $user->current_business_id)
-                ->whereHas('role', fn($q) => $q->where('nombre', 'NEGOCIO_MANAGER'))
+                ->whereHas('role', fn ($q) => $q->where('nombre', 'NEGOCIO_MANAGER'))
                 ->first();
 
             if ($roleRecord && $roleRecord->location_id) {
@@ -66,7 +82,7 @@ class ManagerDashboard extends Component
 
     public function loadKPIs()
     {
-        if (!$this->locationId) {
+        if (! $this->locationId) {
             return;
         }
 
@@ -82,7 +98,7 @@ class ManagerDashboard extends Component
         };
 
         $appointments = Appointment::where('business_id', $businessId)
-            ->where('location_id', $this->locationId)
+            ->where('business_location_id', $this->locationId)
             ->whereBetween('fecha_hora_inicio', [$startDate, $endDate])
             ->get();
 
@@ -93,7 +109,7 @@ class ManagerDashboard extends Component
         $this->noShowCount = $appointments->where('estado', 'no_show')->count();
 
         $this->revenue = $appointments->where('estado', 'completed')
-            ->sum(fn($apt) => $apt->service?->precio ?? 0);
+            ->sum(fn ($apt) => $apt->service?->precio ?? 0);
 
         $this->uniqueClients = $appointments->pluck('user_id')->filter()->unique()->count();
 
@@ -101,9 +117,9 @@ class ManagerDashboard extends Component
         $this->cancellationRate = round(($this->cancelledAppointments / $total) * 100, 1);
         $this->noShowRate = round(($this->noShowCount / $total) * 100, 1);
 
-        $completedWithService = $appointments->where('estado', 'completed')->filter(fn($apt) => $apt->service);
+        $completedWithService = $appointments->where('estado', 'completed')->filter(fn ($apt) => $apt->service);
         $this->avgTicket = $completedWithService->count() > 0
-            ? round($completedWithService->sum(fn($apt) => $apt->service->precio) / $completedWithService->count(), 2)
+            ? round($completedWithService->sum(fn ($apt) => $apt->service->precio) / $completedWithService->count(), 2)
             : 0;
 
         $totalSlots = 0;
@@ -123,7 +139,7 @@ class ManagerDashboard extends Component
 
             if ($template->hora_apertura && $template->hora_cierre && $daysInRange > 0) {
                 $openMinutes = Carbon::parse($template->hora_apertura)->diffInMinutes(Carbon::parse($template->hora_cierre));
-                $totalSlots += $daysInRange * max(1, (int)($openMinutes / 30));
+                $totalSlots += $daysInRange * max(1, (int) ($openMinutes / 30));
             }
         }
 
@@ -142,9 +158,10 @@ class ManagerDashboard extends Component
 
     public function loadUpcomingAppointments()
     {
-        if (!$this->locationId) {
+        if (! $this->locationId) {
             $this->upcomingAppointments = [];
             $this->todayAppointments = [];
+
             return;
         }
 
@@ -152,7 +169,7 @@ class ManagerDashboard extends Component
         $now = Carbon::now();
 
         $this->todayAppointments = Appointment::where('business_id', $businessId)
-            ->where('location_id', $this->locationId)
+            ->where('business_location_id', $this->locationId)
             ->whereDate('fecha_hora_inicio', $now->toDateString())
             ->orderBy('fecha_hora_inicio')
             ->limit(5)
@@ -160,7 +177,7 @@ class ManagerDashboard extends Component
             ->get();
 
         $this->upcomingAppointments = Appointment::where('business_id', $businessId)
-            ->where('location_id', $this->locationId)
+            ->where('business_location_id', $this->locationId)
             ->where('estado', 'confirmed')
             ->where('fecha_hora_inicio', '>=', $now)
             ->orderBy('fecha_hora_inicio')
@@ -172,14 +189,15 @@ class ManagerDashboard extends Component
 
     public function loadChartData($businessId, $startDate, $endDate)
     {
-        if (!$this->locationId) {
+        if (! $this->locationId) {
             $this->topServices = [];
             $this->employeePerformance = [];
+
             return;
         }
 
         $this->topServices = Appointment::where('business_id', $businessId)
-            ->where('location_id', $this->locationId)
+            ->where('business_location_id', $this->locationId)
             ->whereBetween('fecha_hora_inicio', [$startDate, $endDate])
             ->select('service_id', DB::raw('count(*) as total'))
             ->with('service:id,nombre')
@@ -187,16 +205,16 @@ class ManagerDashboard extends Component
             ->orderByDesc('total')
             ->limit(5)
             ->get()
-            ->filter(fn($apt) => $apt->service)
-            ->map(fn($apt) => [
+            ->filter(fn ($apt) => $apt->service)
+            ->map(fn ($apt) => [
                 'nombre' => $apt->service->nombre,
-                'total' => $apt->total
+                'total' => $apt->total,
             ])
             ->values()
             ->toArray();
 
         $this->employeePerformance = Appointment::where('business_id', $businessId)
-            ->where('location_id', $this->locationId)
+            ->where('business_location_id', $this->locationId)
             ->whereBetween('fecha_hora_inicio', [$startDate, $endDate])
             ->where('estado', 'completed')
             ->select('employee_id', DB::raw('count(*) as total'))
@@ -204,10 +222,10 @@ class ManagerDashboard extends Component
             ->groupBy('employee_id')
             ->orderByDesc('total')
             ->get()
-            ->filter(fn($apt) => $apt->employee)
-            ->map(fn($apt) => [
+            ->filter(fn ($apt) => $apt->employee)
+            ->map(fn ($apt) => [
                 'nombre' => $apt->employee->nombre,
-                'total' => $apt->total
+                'total' => $apt->total,
             ])
             ->values()
             ->toArray();

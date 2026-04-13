@@ -15,7 +15,7 @@ class Appointment extends Model
 
     protected $fillable = [
         'business_id',
-        'location_id',
+        'business_location_id',
         'user_id',
         'employee_id',
         'service_id',
@@ -30,6 +30,8 @@ class Appointment extends Model
         'completada_en',
         'cancelada_en',
         'cancelada_por_user_id',
+        'precio_final',
+        'codigo_confirmacion',
     ];
 
     protected $casts = [
@@ -45,9 +47,13 @@ class Appointment extends Model
      * Estados válidos de la cita
      */
     const ESTADO_PENDING = 'pending';
+
     const ESTADO_CONFIRMED = 'confirmed';
+
     const ESTADO_COMPLETED = 'completed';
+
     const ESTADO_CANCELLED = 'cancelled';
+
     const ESTADO_NO_SHOW = 'no_show';
 
     /**
@@ -72,7 +78,7 @@ class Appointment extends Model
             }
         });
 
-        static::addGlobalScope(new ScopeByLocation());
+        static::addGlobalScope(new ScopeByLocation);
     }
 
     public function business(): BelongsTo
@@ -82,7 +88,7 @@ class Appointment extends Model
 
     public function location(): BelongsTo
     {
-        return $this->belongsTo(BusinessLocation::class);
+        return $this->belongsTo(BusinessLocation::class, 'business_location_id');
     }
 
     /**
@@ -119,32 +125,26 @@ class Appointment extends Model
 
     /**
      * Validar si una transición de estado es válida
-     *
-     * @param string $nuevoEstado
-     * @return bool
      */
     public function puedeTransicionarA(string $nuevoEstado): bool
     {
         $estadoActual = $this->estado;
-        
-        if (!isset(self::TRANSICIONES_VALIDAS[$estadoActual])) {
+
+        if (! isset(self::TRANSICIONES_VALIDAS[$estadoActual])) {
             return false;
         }
-        
+
         return in_array($nuevoEstado, self::TRANSICIONES_VALIDAS[$estadoActual]);
     }
 
     /**
      * Cambiar estado de la cita con validación de transición
      *
-     * @param string $nuevoEstado
-     * @param array $datosAdicionales
-     * @return bool
      * @throws \App\Exceptions\InvalidStateTransitionException
      */
     public function cambiarEstado(string $nuevoEstado, array $datosAdicionales = []): bool
     {
-        if (!$this->puedeTransicionarA($nuevoEstado)) {
+        if (! $this->puedeTransicionarA($nuevoEstado)) {
             throw new \App\Exceptions\InvalidStateTransitionException(
                 "Transición inválida de '{$this->estado}' a '{$nuevoEstado}'"
             );

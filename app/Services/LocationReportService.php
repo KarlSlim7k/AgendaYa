@@ -19,7 +19,7 @@ class LocationReportService
         ?string $estado = null
     ) {
         $query = Appointment::where('appointments.business_id', $businessId)
-            ->where('appointments.location_id', $locationId)
+            ->where('appointments.business_location_id', $locationId)
             ->with(['user:id,nombre,email', 'service:id,nombre,precio', 'employee:id,nombre']);
 
         if ($fechaInicio) {
@@ -53,7 +53,7 @@ class LocationReportService
     ): array {
         $query = Appointment::withoutGlobalScope('business')
             ->where('appointments.business_id', $businessId)
-            ->where('appointments.location_id', $locationId)
+            ->where('appointments.business_location_id', $locationId)
             ->where('appointments.estado', 'completed');
 
         if ($fechaInicio) {
@@ -72,7 +72,7 @@ class LocationReportService
                 'services',
                 function ($join) use ($businessId) {
                     $join->on('appointments.service_id', '=', 'services.id')
-                         ->where('services.business_id', '=', $businessId);
+                        ->where('services.business_id', '=', $businessId);
                 }
             )
             ->select(
@@ -104,7 +104,7 @@ class LocationReportService
                 'employees',
                 function ($join) use ($businessId) {
                     $join->on('appointments.employee_id', '=', 'employees.id')
-                         ->where('employees.business_id', '=', $businessId);
+                        ->where('employees.business_id', '=', $businessId);
                 }
             )
             ->joinSub(
@@ -114,7 +114,7 @@ class LocationReportService
                 'services',
                 function ($join) use ($businessId) {
                     $join->on('appointments.service_id', '=', 'services.id')
-                         ->where('services.business_id', '=', $businessId);
+                        ->where('services.business_id', '=', $businessId);
                 }
             )
             ->select(
@@ -157,7 +157,7 @@ class LocationReportService
 
         foreach ($employees as $employee) {
             $baseQuery = Appointment::where('business_id', $businessId)
-                ->where('location_id', $locationId)
+                ->where('business_location_id', $locationId)
                 ->where('employee_id', $employee->id);
 
             if ($fechaInicio) {
@@ -200,7 +200,7 @@ class LocationReportService
             ];
         }
 
-        usort($performance, fn($a, $b) => $b['completadas'] <=> $a['completadas']);
+        usort($performance, fn ($a, $b) => $b['completadas'] <=> $a['completadas']);
 
         return $performance;
     }
@@ -212,7 +212,7 @@ class LocationReportService
         ?Carbon $fechaFin = null
     ): array {
         $query = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereIn('estado', ['cancelled', 'no_show'])
             ->with(['user:id,nombre,email', 'service:id,nombre', 'employee:id,nombre']);
 
@@ -362,7 +362,7 @@ class LocationReportService
                 $row['canceladas'],
                 $row['no_show'],
                 number_format($row['ingresos'], 2, '.', ''),
-                $row['productividad'] . '%',
+                $row['productividad'].'%',
             ]);
         }
 
@@ -400,8 +400,9 @@ class LocationReportService
         return implode(',', array_map(function ($field) {
             $field = (string) $field;
             if (str_contains($field, ',') || str_contains($field, '"') || str_contains($field, "\n") || str_contains($field, "\r")) {
-                return '"' . str_replace('"', '""', $field) . '"';
+                return '"'.str_replace('"', '""', $field).'"';
             }
+
             return $field;
         }, $fields));
     }

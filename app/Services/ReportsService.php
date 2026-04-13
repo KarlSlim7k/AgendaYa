@@ -2,17 +2,17 @@
 
 namespace App\Services;
 
-use App\Models\Business;
 use App\Models\Appointment;
-use App\Models\Service;
+use App\Models\Business;
 use App\Models\Employee;
+use App\Models\Service;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Service para generar métricas y reportes de negocio
- * 
+ *
  * Calcula:
  * - Métricas de citas (hoy, semana, mes)
  * - Tasa de ocupación
@@ -53,12 +53,12 @@ class ReportsService
                 ->whereDate('fecha_hora_inicio', $now->toDateString())
                 ->whereIn('estado', ['pending', 'confirmed'])
                 ->count(),
-            
+
             'semana' => Appointment::where('business_id', $business->id)
                 ->whereBetween('fecha_hora_inicio', [$startOfWeek, $now->copy()->endOfWeek()])
                 ->whereIn('estado', ['pending', 'confirmed', 'completed'])
                 ->count(),
-            
+
             'mes' => Appointment::where('business_id', $business->id)
                 ->whereBetween('fecha_hora_inicio', [$startOfMonth, $now->copy()->endOfMonth()])
                 ->whereIn('estado', ['pending', 'confirmed', 'completed'])
@@ -88,8 +88,8 @@ class ReportsService
 
         return [
             'mes' => round($ingresosMes, 2),
-            'promedio_cita' => $citasCompletadas > 0 
-                ? round($ingresosMes / $citasCompletadas, 2) 
+            'promedio_cita' => $citasCompletadas > 0
+                ? round($ingresosMes / $citasCompletadas, 2)
                 : 0,
             'citas_completadas' => $citasCompletadas,
         ];
@@ -156,11 +156,11 @@ class ReportsService
         // Simplificado: ratio de citas vs días del mes
         $diasMes = $startOfMonth->diffInDays($endOfMonth) + 1;
         $citasConfirmadas = $allAppointments->whereIn('estado', ['confirmed', 'completed'])->count();
-        
+
         // Asumiendo 8 slots por día (ejemplo)
         $slotsDisponibles = $diasMes * 8;
-        $tasaOcupacion = $slotsDisponibles > 0 
-            ? round(($citasConfirmadas / $slotsDisponibles) * 100, 2) 
+        $tasaOcupacion = $slotsDisponibles > 0
+            ? round(($citasConfirmadas / $slotsDisponibles) * 100, 2)
             : 0;
 
         return [
@@ -187,7 +187,7 @@ class ReportsService
                 'services',
                 function ($join) use ($business) {
                     $join->on('appointments.service_id', '=', 'services.id')
-                         ->where('services.business_id', '=', $business->id);
+                        ->where('services.business_id', '=', $business->id);
                 }
             )
             ->select(
@@ -229,7 +229,7 @@ class ReportsService
                 'employees',
                 function ($join) use ($business) {
                     $join->on('appointments.employee_id', '=', 'employees.id')
-                         ->where('employees.business_id', '=', $business->id);
+                        ->where('employees.business_id', '=', $business->id);
                 }
             )
             ->select(
@@ -241,7 +241,7 @@ class ReportsService
             ->orderByDesc('citas_mes')
             ->first();
 
-        if (!$topEmployee) {
+        if (! $topEmployee) {
             return null;
         }
 
@@ -345,19 +345,19 @@ class ReportsService
 
         return [
             'hoy' => Appointment::where('business_id', $businessId)
-                ->where('location_id', $locationId)
+                ->where('business_location_id', $locationId)
                 ->whereDate('fecha_hora_inicio', $now->toDateString())
                 ->whereIn('estado', ['pending', 'confirmed'])
                 ->count(),
 
             'semana' => Appointment::where('business_id', $businessId)
-                ->where('location_id', $locationId)
+                ->where('business_location_id', $locationId)
                 ->whereBetween('fecha_hora_inicio', [$startOfWeek, $now->copy()->endOfWeek()])
                 ->whereIn('estado', ['pending', 'confirmed', 'completed'])
                 ->count(),
 
             'mes' => Appointment::where('business_id', $businessId)
-                ->where('location_id', $locationId)
+                ->where('business_location_id', $locationId)
                 ->whereBetween('fecha_hora_inicio', [$startOfMonth, $now->copy()->endOfMonth()])
                 ->whereIn('estado', ['pending', 'confirmed', 'completed'])
                 ->count(),
@@ -370,7 +370,7 @@ class ReportsService
         $endOfMonth = Carbon::now()->endOfMonth();
 
         $monthlyAppointments = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->where('estado', 'completed')
             ->with('service:id,precio')
@@ -397,27 +397,27 @@ class ReportsService
         $endOfMonth = Carbon::now()->endOfMonth();
 
         $clientesUnicosMes = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->distinct('user_id')
             ->count('user_id');
 
         $clientesNuevos = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->whereNotExists(function ($query) use ($businessId, $locationId, $startOfMonth) {
                 $query->select(DB::raw(1))
                     ->from('appointments as prev')
                     ->whereColumn('prev.user_id', 'appointments.user_id')
                     ->where('prev.business_id', $businessId)
-                    ->where('prev.location_id', $locationId)
+                    ->where('prev.business_location_id', $locationId)
                     ->where('prev.fecha_hora_inicio', '<', $startOfMonth);
             })
             ->distinct('user_id')
             ->count('user_id');
 
         $clientesRecurrentes = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->select('user_id', DB::raw('COUNT(*) as citas_count'))
             ->groupBy('user_id')
             ->havingRaw('COUNT(*) >= 2')
@@ -436,7 +436,7 @@ class ReportsService
         $endOfMonth = Carbon::now()->endOfMonth();
 
         $allAppointments = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->get();
 
@@ -454,7 +454,7 @@ class ReportsService
             : 0;
 
         $completedAppointments = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->where('estado', 'completed')
             ->with('service:id,precio')
@@ -469,21 +469,21 @@ class ReportsService
             : 0;
 
         $clientesNuevosCount = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->whereNotExists(function ($query) use ($businessId, $locationId, $startOfMonth) {
                 $query->select(DB::raw(1))
                     ->from('appointments as prev')
                     ->whereColumn('prev.user_id', 'appointments.user_id')
                     ->where('prev.business_id', $businessId)
-                    ->where('prev.location_id', $locationId)
+                    ->where('prev.business_location_id', $locationId)
                     ->where('prev.fecha_hora_inicio', '<', $startOfMonth);
             })
             ->distinct('user_id')
             ->count('user_id');
 
         $clientesUnicosCount = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->distinct('user_id')
             ->count('user_id');
@@ -500,7 +500,7 @@ class ReportsService
                 'recurrentes' => $clientesRecurrentesCount,
                 'ratio' => $clientesRecurrentesCount > 0
                     ? round($clientesNuevosCount / $clientesRecurrentesCount, 2)
-                    : ($clientesNuevosCount > 0 ? (float)$clientesNuevosCount : 0),
+                    : ($clientesNuevosCount > 0 ? (float) $clientesNuevosCount : 0),
             ],
         ];
     }
@@ -512,7 +512,7 @@ class ReportsService
 
         return Appointment::withoutGlobalScope('business')
             ->where('appointments.business_id', $businessId)
-            ->where('appointments.location_id', $locationId)
+            ->where('appointments.business_location_id', $locationId)
             ->whereBetween('appointments.fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->joinSub(
                 Service::withoutGlobalScope('business')
@@ -521,7 +521,7 @@ class ReportsService
                 'services',
                 function ($join) use ($businessId) {
                     $join->on('appointments.service_id', '=', 'services.id')
-                         ->where('services.business_id', '=', $businessId);
+                        ->where('services.business_id', '=', $businessId);
                 }
             )
             ->select(
@@ -559,13 +559,13 @@ class ReportsService
 
         foreach ($employees as $employee) {
             $totalAppointments = Appointment::where('business_id', $businessId)
-                ->where('location_id', $locationId)
+                ->where('business_location_id', $locationId)
                 ->where('employee_id', $employee->id)
                 ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
                 ->count();
 
             $completedAppointments = Appointment::where('business_id', $businessId)
-                ->where('location_id', $locationId)
+                ->where('business_location_id', $locationId)
                 ->where('employee_id', $employee->id)
                 ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
                 ->where('estado', 'completed')
@@ -574,14 +574,14 @@ class ReportsService
 
             $completed = $completedAppointments->count();
             $cancelled = Appointment::where('business_id', $businessId)
-                ->where('location_id', $locationId)
+                ->where('business_location_id', $locationId)
                 ->where('employee_id', $employee->id)
                 ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
                 ->where('estado', 'cancelled')
                 ->count();
 
             $noShow = Appointment::where('business_id', $businessId)
-                ->where('location_id', $locationId)
+                ->where('business_location_id', $locationId)
                 ->where('employee_id', $employee->id)
                 ->whereBetween('fecha_hora_inicio', [$startOfMonth, $endOfMonth])
                 ->where('estado', 'no_show')
@@ -605,7 +605,7 @@ class ReportsService
             ];
         }
 
-        usort($productivity, fn($a, $b) => $b['completadas'] <=> $a['completadas']);
+        usort($productivity, fn ($a, $b) => $b['completadas'] <=> $a['completadas']);
 
         return $productivity;
     }
@@ -616,7 +616,7 @@ class ReportsService
         $startDate = $endDate->copy()->subDays(29);
 
         $appointments = Appointment::where('business_id', $businessId)
-            ->where('location_id', $locationId)
+            ->where('business_location_id', $locationId)
             ->whereBetween('fecha_hora_inicio', [$startDate, $endDate])
             ->select(
                 DB::raw('DATE(fecha_hora_inicio) as fecha'),
@@ -652,6 +652,7 @@ class ReportsService
                 $metrics = $this->getLocationDashboardMetrics($businessId, $locationId);
                 $metrics['periodo'] = $period;
                 $metrics['chart_data'] = $this->getLocationAppointmentsChartData($businessId, $locationId);
+
                 return $metrics;
             }
         );
