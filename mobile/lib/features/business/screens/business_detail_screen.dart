@@ -223,6 +223,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
         final service = services[index];
 
         return Card(
+          key: ValueKey('business-service-card-${service.id}'),
           margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -251,6 +252,7 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                     Text(service.duracionFormateada),
                     const Spacer(),
                     FilledButton(
+                      key: ValueKey('service-reserve-button-${service.id}'),
                       onPressed: () {
                         Navigator.of(context).pushNamed(
                           AppRoutes.booking,
@@ -281,21 +283,28 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
       body: Consumer<BusinessProvider>(
         builder: (context, provider, child) {
           if (provider.isDetailLoading && provider.selectedBusiness == null) {
-            return const AppLoadingView(label: 'Cargando negocio...');
+            return const KeyedSubtree(
+              key: Key('business-detail-loading'),
+              child: AppLoadingView(label: 'Cargando negocio...'),
+            );
           }
 
           final business = provider.selectedBusiness;
           if (business == null) {
-            return AppErrorView(
-              message: provider.detailErrorMessage ??
-                  'No se pudo cargar el negocio solicitado.',
-              onRetry: () => provider.loadBusinessDetail(widget.businessId),
+            return KeyedSubtree(
+              key: const Key('business-detail-error'),
+              child: AppErrorView(
+                message: provider.detailErrorMessage ??
+                    'No se pudo cargar el negocio solicitado.',
+                onRetry: () => provider.loadBusinessDetail(widget.businessId),
+              ),
             );
           }
 
           return RefreshIndicator(
             onRefresh: () => provider.loadBusinessDetail(widget.businessId),
             child: ListView(
+              key: const Key('business-detail-content'),
               padding: const EdgeInsets.all(16),
               children: [
                 if (provider.isDetailUsingCachedData)

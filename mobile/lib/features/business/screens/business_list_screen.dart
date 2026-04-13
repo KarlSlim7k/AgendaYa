@@ -108,6 +108,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          key: ValueKey('business-card-${business.id}'),
           borderRadius: BorderRadius.circular(16),
           onTap: () => _openBusinessDetail(business),
           child: Card(
@@ -201,6 +202,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
     );
 
     final searchField = TextField(
+      key: const Key('business-list-search-field'),
       controller: _searchController,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
@@ -226,6 +228,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
     );
 
     final locationField = TextField(
+      key: const Key('business-list-location-field'),
       controller: _locationController,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
@@ -397,21 +400,30 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
     required bool desktop,
   }) {
     if (provider.businesses.isEmpty && provider.isListLoading) {
-      return const AppLoadingView(label: 'Cargando negocios...');
+      return const KeyedSubtree(
+        key: Key('business-list-loading'),
+        child: AppLoadingView(label: 'Cargando negocios...'),
+      );
     }
 
     if (provider.businesses.isEmpty && provider.errorMessage != null) {
-      return AppErrorView(
-        message: provider.errorMessage!,
-        onRetry: provider.refreshBusinesses,
+      return KeyedSubtree(
+        key: const Key('business-list-error'),
+        child: AppErrorView(
+          message: provider.errorMessage!,
+          onRetry: provider.refreshBusinesses,
+        ),
       );
     }
 
     if (provider.businesses.isEmpty) {
-      return const AppEmptyView(
-        title: 'No se encontraron negocios',
-        message: 'Ajusta los filtros para probar otra búsqueda.',
-        icon: Icons.storefront_outlined,
+      return const KeyedSubtree(
+        key: Key('business-list-empty'),
+        child: AppEmptyView(
+          title: 'No se encontraron negocios',
+          message: 'Ajusta los filtros para probar otra búsqueda.',
+          icon: Icons.storefront_outlined,
+        ),
       );
     }
 
@@ -421,6 +433,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
         final childAspectRatio = _getAspectRatio(crossAxisCount);
 
         final grid = GridView.builder(
+          key: const Key('business-list-grid'),
           controller: _scrollController,
           padding: EdgeInsets.fromLTRB(desktop ? 0 : 16, 8, 16, 20),
           physics: const AlwaysScrollableScrollPhysics(),

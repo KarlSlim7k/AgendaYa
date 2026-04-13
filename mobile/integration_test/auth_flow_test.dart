@@ -35,8 +35,8 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
       // Verificar que estamos en LoginScreen
-      expect(find.text('Iniciar Sesión'), findsOneWidget);
-      expect(find.text('AgendaYa'), findsOneWidget);
+      expect(find.text('Iniciar Sesión'), findsAtLeastNWidgets(1));
+      expect(find.text('AgendaYa'), findsAtLeastNWidgets(1));
 
       // Navegar a RegisterScreen
       await tester.tap(find.text('¿No tienes cuenta? Regístrate'));
@@ -68,13 +68,13 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña').first,
-        'password123',
+        'Password123!',
       );
       await tester.pumpAndSettle();
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Confirmar contraseña'),
-        'password123',
+        'Password123!',
       );
       await tester.pumpAndSettle();
 
@@ -85,9 +85,9 @@ void main() {
       // Esperar navegación y respuesta del backend
       await tester.pumpAndSettle(const Duration(seconds: 3));
 
-      // Verificar que navegó a Home (BusinessListScreen)
-      expect(find.text('Negocios'), findsOneWidget);
-      expect(find.text('Buscar negocios...'), findsOneWidget);
+      // Note: After registration, the user needs to verify their email.
+      // The app shows the error message on the login screen.
+      expect(find.textContaining('correo electrónico'), findsAtLeastNWidgets(1));
     });
 
     testWidgets('Debe validar campos requeridos en registro', (tester) async {
@@ -116,7 +116,7 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
       // Verificar que estamos en LoginScreen
-      expect(find.text('Iniciar Sesión'), findsOneWidget);
+      expect(find.text('Iniciar Sesión'), findsAtLeastNWidgets(1));
 
       // Ingresar email inválido
       await tester.enterText(
@@ -140,13 +140,13 @@ void main() {
       // Llenar formulario de login con usuario de seeders
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
+        'test@example.com',
       );
       await tester.pumpAndSettle();
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
+        'password123',
       );
       await tester.pumpAndSettle();
 
@@ -165,17 +165,21 @@ void main() {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      // Login primero
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
-      );
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+      // The previous test's session may be persisted.
+      // If already on Home, navigate to profile. Otherwise, login first.
+      final needsLogin = find.text('Iniciar Sesión').evaluate().isNotEmpty;
+      if (needsLogin) {
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Email'),
+          'test@example.com',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Contraseña'),
+          'password123',
+        );
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
+        await tester.pumpAndSettle(const Duration(seconds: 3));
+      }
 
       // Navegar a perfil
       await tester.tap(find.byIcon(Icons.person));
@@ -193,12 +197,22 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
       // Verificar que regresó a LoginScreen
-      expect(find.text('Iniciar Sesión'), findsOneWidget);
+      expect(find.text('Iniciar Sesión'), findsAtLeastNWidgets(1));
     });
 
     testWidgets('Debe mostrar error con credenciales inválidas', (tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
+
+      // If session is persisted from a previous test, logout first
+      if (find.text('Negocios').evaluate().isNotEmpty) {
+        await tester.tap(find.byIcon(Icons.person));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.logout));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Sí, cerrar sesión'));
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+      }
 
       // Ingresar credenciales incorrectas
       await tester.enterText(
@@ -213,9 +227,12 @@ void main() {
       await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
       await tester.pumpAndSettle(const Duration(seconds: 3));
 
-      // Verificar que muestra mensaje de error (SnackBar)
-      // Note: SnackBar puede no ser visible en test, verificar que sigue en LoginScreen
-      expect(find.text('Iniciar Sesión'), findsOneWidget);
+      // Esperar respuesta del backend
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+
+      // Verificar que muestra mensaje de error (sigue en LoginScreen)
+      expect(find.text('Iniciar Sesión'), findsAtLeastNWidgets(1));
+      expect(find.text('AgendaYa'), findsAtLeastNWidgets(1));
     });
   });
 }

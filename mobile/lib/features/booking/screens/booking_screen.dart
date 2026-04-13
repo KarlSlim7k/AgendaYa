@@ -450,6 +450,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
                   if (provider.isLoadingSlots && slotsForSelectedDay.isEmpty)
                     const Center(
+                      key: Key('booking-slots-loading'),
                       child: Padding(
                         padding: EdgeInsets.all(32),
                         child: CircularProgressIndicator(),
@@ -457,6 +458,7 @@ class _BookingScreenState extends State<BookingScreen> {
                     )
                   else if (slotsForSelectedDay.isEmpty)
                     Padding(
+                      key: const Key('booking-slots-empty'),
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Text(
                         'No hay horarios disponibles para ${DateFormat('dd/MM/yyyy').format(_selectedDate)}',
@@ -544,6 +546,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   const SizedBox(height: 24),
 
                   ElevatedButton(
+                    key: const Key('booking-confirm-button'),
                     onPressed: provider.isLoading ? null : _handleBooking,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),

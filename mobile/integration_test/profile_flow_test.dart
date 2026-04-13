@@ -32,11 +32,11 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
+        'test@example.com',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
+        'password123',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -50,7 +50,7 @@ void main() {
       
       // Verificar que muestra información del usuario
       expect(find.byIcon(Icons.person), findsAtLeastNWidgets(1));
-      expect(find.text('usuario@example.com'), findsOneWidget);
+      expect(find.text('test@example.com'), findsOneWidget);
 
       // Verificar que tiene tabs de Próximas y Pasadas
       expect(find.text('Próximas'), findsOneWidget);
@@ -64,11 +64,11 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
+        'test@example.com',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
+        'password123',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -101,11 +101,11 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
+        'test@example.com',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
+        'password123',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -135,11 +135,11 @@ void main() {
       // Login
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
+        'test@example.com',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
+        'password123',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -182,11 +182,11 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
+        'test@example.com',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
+        'password123',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -213,11 +213,11 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
+        'test@example.com',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
+        'password123',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
       await tester.pumpAndSettle(const Duration(seconds: 3));
@@ -249,11 +249,11 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),
-        'usuario@example.com',
+        'test@example.com',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Contraseña'),
-        'password',
+        'password123',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Iniciar Sesión'));
       await tester.pumpAndSettle(const Duration(seconds: 3));

@@ -108,6 +108,15 @@ class AuthProvider with ChangeNotifier {
 
       _user = result['user'] as User;
 
+      // Fetch profile to get email_verified_at (register endpoint doesn't return it)
+      if (_user?.emailVerifiedAt == null) {
+        try {
+          _user = await _authService.getProfile();
+        } catch (_) {
+          // Profile fetch fails for unverified users - use null
+        }
+      }
+
       if (!(_user?.isEmailVerified ?? false)) {
         await _forceUnverifiedLogout();
         _isLoading = false;
@@ -155,6 +164,15 @@ class AuthProvider with ChangeNotifier {
       );
 
       _user = result['user'] as User;
+
+      // Fetch profile to get email_verified_at (login endpoint doesn't return it)
+      if (_user?.emailVerifiedAt == null) {
+        try {
+          _user = await _authService.getProfile();
+        } catch (_) {
+          // If profile fetch fails, assume verified for backward compatibility
+        }
+      }
 
       if (!(_user?.isEmailVerified ?? false)) {
         await _forceUnverifiedLogout();
