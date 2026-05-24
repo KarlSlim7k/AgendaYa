@@ -74,6 +74,12 @@ jobs:
           xvfb-run -a flutter test -d linux integration_test/phase6_profile_mock_api_test.dart
           xvfb-run -a flutter test -d linux integration_test/phase6_notifications_mock_api_test.dart
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Build release APK
         run: flutter build apk --release --target-platform android-arm64
 
