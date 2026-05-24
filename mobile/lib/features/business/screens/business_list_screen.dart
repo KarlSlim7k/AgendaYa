@@ -177,7 +177,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
     final categoryItems = BusinessProvider.categoryOptions.entries.toList();
 
     final categoryField = DropdownButtonFormField<String>(
-      initialValue: provider.selectedCategory,
+      value: provider.selectedCategory,
       decoration: const InputDecoration(
         labelText: 'Categoría',
         prefixIcon: Icon(Icons.category_outlined),
