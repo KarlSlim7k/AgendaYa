@@ -56,8 +56,10 @@ class _SplashScreenState extends State<SplashScreen> {
       }
 
       await _notificationCoordinatorService.processPendingLocalReminders();
+      if (!mounted) return;
       Navigator.of(context).pushReplacementNamed(AppRoutes.home);
     } else {
+      if (!mounted) return;
       Navigator.of(context).pushReplacementNamed(AppRoutes.login);
     }
   }

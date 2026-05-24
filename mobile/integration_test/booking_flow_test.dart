@@ -14,7 +14,6 @@ void main() {
   const businessListGridKey = Key('business-list-grid');
   const businessListErrorKey = Key('business-list-error');
   const businessListEmptyKey = Key('business-list-empty');
-  const businessListSearchFieldKey = Key('business-list-search-field');
   const businessDetailContentKey = Key('business-detail-content');
   const businessDetailErrorKey = Key('business-detail-error');
   const bookingConfirmButtonKey = Key('booking-confirm-button');
