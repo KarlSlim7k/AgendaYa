@@ -70,10 +70,9 @@ jobs:
 
       - name: Integration tests (mock API)
         run: |
-          xvfb-run -a flutter test -d linux \
-            integration_test/phase6_booking_mock_api_test.dart \
-            integration_test/phase6_profile_mock_api_test.dart \
-            integration_test/phase6_notifications_mock_api_test.dart
+          xvfb-run -a flutter test -d linux integration_test/phase6_booking_mock_api_test.dart
+          xvfb-run -a flutter test -d linux integration_test/phase6_profile_mock_api_test.dart
+          xvfb-run -a flutter test -d linux integration_test/phase6_notifications_mock_api_test.dart
 
       - name: Build release APK
         run: flutter build apk --release --target-platform android-arm64
