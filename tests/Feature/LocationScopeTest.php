@@ -71,7 +71,7 @@ class LocationScopeTest extends TestCase
 
         Appointment::factory()->create([
             'business_id' => $this->business->id,
-            'location_id' => $this->location1->id,
+            'business_location_id' => $this->location1->id,
             'user_id' => $client->id,
             'employee_id' => $this->employee1->id,
             'service_id' => $this->service->id,
@@ -79,7 +79,7 @@ class LocationScopeTest extends TestCase
 
         Appointment::factory()->create([
             'business_id' => $this->business->id,
-            'location_id' => $this->location2->id,
+            'business_location_id' => $this->location2->id,
             'user_id' => $client->id,
             'employee_id' => $this->employee2->id,
             'service_id' => $this->service->id,
@@ -90,7 +90,7 @@ class LocationScopeTest extends TestCase
         $appointments = Appointment::all();
 
         foreach ($appointments as $appointment) {
-            $this->assertEquals($this->location1->id, $appointment->location_id);
+            $this->assertEquals($this->location1->id, $appointment->business_location_id);
         }
 
         $this->assertCount(1, $appointments);
@@ -115,7 +115,7 @@ class LocationScopeTest extends TestCase
 
         Appointment::factory()->create([
             'business_id' => $this->business->id,
-            'location_id' => $this->location1->id,
+            'business_location_id' => $this->location1->id,
             'user_id' => $client->id,
             'employee_id' => $this->employee1->id,
             'service_id' => $this->service->id,
@@ -123,7 +123,7 @@ class LocationScopeTest extends TestCase
 
         Appointment::factory()->create([
             'business_id' => $this->business->id,
-            'location_id' => $this->location2->id,
+            'business_location_id' => $this->location2->id,
             'user_id' => $client->id,
             'employee_id' => $this->employee2->id,
             'service_id' => $this->service->id,
@@ -144,7 +144,7 @@ class LocationScopeTest extends TestCase
 
         Appointment::factory()->create([
             'business_id' => $this->business->id,
-            'location_id' => $this->location1->id,
+            'business_location_id' => $this->location1->id,
             'user_id' => $client->id,
             'employee_id' => $this->employee1->id,
             'service_id' => $this->service->id,
@@ -152,7 +152,7 @@ class LocationScopeTest extends TestCase
 
         Appointment::factory()->create([
             'business_id' => $this->business->id,
-            'location_id' => $this->location2->id,
+            'business_location_id' => $this->location2->id,
             'user_id' => $client->id,
             'employee_id' => $this->employee2->id,
             'service_id' => $this->service->id,
@@ -171,7 +171,7 @@ class LocationScopeTest extends TestCase
 
         $location2Appointment = Appointment::factory()->create([
             'business_id' => $this->business->id,
-            'location_id' => $this->location2->id,
+            'business_location_id' => $this->location2->id,
             'user_id' => $client->id,
             'employee_id' => $this->employee2->id,
             'service_id' => $this->service->id,

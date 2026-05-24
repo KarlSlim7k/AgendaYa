@@ -221,7 +221,7 @@
                             </a>
                         </div>
                     </section>
-                @else>
+                @else
                     <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Principal</p>
                     <div class="mt-2 space-y-0.5">
                         <a href="{{ route('business.dashboard') }}" class="{{ $currentSection === 'dashboard' ? $activeLinkClass : $baseLinkClass }}">
@@ -316,6 +316,7 @@
                         </a>
                     </div>
                 </section>
+                @endif
             </nav>
 
             <div class="border-t border-slate-800/80 px-3 py-4 space-y-3">

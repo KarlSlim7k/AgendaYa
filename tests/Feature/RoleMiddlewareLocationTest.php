@@ -68,7 +68,7 @@ class RoleMiddlewareLocationTest extends TestCase
         $this->assertEquals($this->location->id, $manager->current_location_id);
     }
 
-    public function test_role_middleware_rejects_manager_without_location_assignment(): void
+    public function test_role_middleware_allows_manager_without_location_assignment(): void
     {
         $manager = User::factory()->create([
             'current_business_id' => null,
@@ -87,7 +87,8 @@ class RoleMiddlewareLocationTest extends TestCase
 
         $response = $this->get('/business/dashboard');
 
-        $response->assertForbidden();
+        // Manager sin location_id puede acceder al dashboard general
+        $response->assertStatus(200);
     }
 
     public function test_role_middleware_allows_admin_without_location_id(): void

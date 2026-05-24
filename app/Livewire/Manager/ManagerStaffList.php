@@ -5,6 +5,7 @@ namespace App\Livewire\Manager;
 use App\Models\Role;
 use App\Services\StaffManagementService;
 use App\Livewire\Concerns\UsesBusinessLayout;
+use App\Support\ColumnResolver;
 use Livewire\Component;
 
 class ManagerStaffList extends Component
@@ -22,8 +23,9 @@ class ManagerStaffList extends Component
 
     public function mount()
     {
-        $this->availableRoles = Role::whereIn('nombre', ['NEGOCIO_STAFF', 'USUARIO_FINAL'])
-            ->get(['id', 'nombre', 'display_name']);
+        $roleCol = ColumnResolver::roleNameColumn();
+        $this->availableRoles = Role::whereIn($roleCol, ['NEGOCIO_STAFF', 'USUARIO_FINAL'])
+            ->get(['id', $roleCol, 'display_name']);
         $this->loadStaff();
     }
 
@@ -51,13 +53,14 @@ class ManagerStaffList extends Component
             return;
         }
 
+        $roleCol = ColumnResolver::roleNameColumn();
         $service = app(StaffManagementService::class);
         try {
             $service->updateStaffRole(
                 $user->current_business_id,
                 $user->current_location_id,
                 $userId,
-                $role->nombre,
+                $role->{$roleCol},
                 $user->id
             );
             $this->loadStaff();

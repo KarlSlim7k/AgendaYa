@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\BusinessUserRole;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\ColumnResolver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +14,8 @@ class StaffManagementService
 {
     public function listLocationStaff(int $businessId, int $locationId, ?string $search = null): Collection
     {
+        $roleCol = ColumnResolver::roleNameColumn();
+
         $query = BusinessUserRole::with(['user', 'role'])
             ->where('business_id', $businessId)
             ->where('location_id', $locationId)
@@ -42,13 +45,14 @@ class StaffManagementService
                 ]);
             }
 
-            $staffRole = Role::where('nombre', 'NEGOCIO_STAFF')->first();
+            $roleCol = ColumnResolver::roleNameColumn();
+            $staffRole = Role::where($roleCol, 'NEGOCIO_STAFF')->first();
 
             if (!$staffRole) {
                 throw new \RuntimeException('El rol NEGOCIO_STAFF no existe en el sistema.');
             }
 
-            $existing = BusinessUserRole::withTrashed()
+            $existing = BusinessUserRole::query()
                 ->where('user_id', $user->id)
                 ->where('business_id', $businessId)
                 ->where('location_id', $locationId)
@@ -56,14 +60,6 @@ class StaffManagementService
                 ->first();
 
             if ($existing) {
-                if ($existing->trashed()) {
-                    $existing->restore();
-                    $existing->update([
-                        'assigned_by' => $assignedBy,
-                        'asignado_el' => now(),
-                    ]);
-                    return $existing->fresh(['user', 'role']);
-                }
                 throw new \RuntimeException('El usuario ya tiene el rol de STAFF en esta sucursal.');
             }
 
@@ -82,7 +78,8 @@ class StaffManagementService
 
     public function updateStaffRole(int $businessId, int $locationId, int $userId, string $newRoleName, int $assignedBy): BusinessUserRole
     {
-        $newRole = Role::where('nombre', $newRoleName)->first();
+        $roleCol = ColumnResolver::roleNameColumn();
+        $newRole = Role::where($roleCol, $newRoleName)->first();
 
         if (!$newRole) {
             throw new \RuntimeException('El rol especificado no existe.');
@@ -155,7 +152,8 @@ class StaffManagementService
             return false;
         }
 
-        $targetRole = Role::where('nombre', $targetRoleName)->first();
+        $roleCol = ColumnResolver::roleNameColumn();
+        $targetRole = Role::where($roleCol, $targetRoleName)->first();
 
         if (!$targetRole) {
             return false;
@@ -166,16 +164,20 @@ class StaffManagementService
 
     public function getAvailableRolesForManager(): Collection
     {
-        return Role::whereIn('nombre', ['NEGOCIO_STAFF', 'USUARIO_FINAL'])
+        $roleCol = ColumnResolver::roleNameColumn();
+
+        return Role::whereIn($roleCol, ['NEGOCIO_STAFF', 'USUARIO_FINAL'])
             ->orderBy('nivel_jerarquia')
-            ->get(['id', 'nombre', 'display_name', 'nivel_jerarquia']);
+            ->get(['id', $roleCol, 'display_name', 'nivel_jerarquia']);
     }
 
     private function getManagerRole(User $manager): ?Role
     {
+        $roleCol = ColumnResolver::roleNameColumn();
+
         $businessUserRole = BusinessUserRole::where('user_id', $manager->id)
             ->where('business_id', $manager->current_business_id)
-            ->whereHas('role', fn($q) => $q->where('nombre', 'NEGOCIO_MANAGER'))
+            ->whereHas('role', fn($q) => $q->where($roleCol, 'NEGOCIO_MANAGER'))
             ->first();
 
         return $businessUserRole?->role;

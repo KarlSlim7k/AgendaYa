@@ -5,6 +5,7 @@ namespace App\Livewire\Manager;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Models\Appointment;
 use App\Models\BusinessLocation;
+use App\Support\ColumnResolver;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -57,9 +58,10 @@ class ManagerDashboard extends Component
         $this->locationId = $user->current_location_id;
 
         if (! $this->locationId) {
+            $roleCol = ColumnResolver::roleNameColumn();
             $roleRecord = $user->businessRoles()
                 ->where('business_id', $user->current_business_id)
-                ->whereHas('role', fn ($q) => $q->where('nombre', 'NEGOCIO_MANAGER'))
+                ->whereHas('role', fn ($q) => $q->where($roleCol, 'NEGOCIO_MANAGER'))
                 ->first();
 
             if ($roleRecord && $roleRecord->location_id) {

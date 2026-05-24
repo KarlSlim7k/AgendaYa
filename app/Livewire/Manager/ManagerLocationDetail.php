@@ -6,6 +6,7 @@ use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Models\BusinessLocation;
 use App\Models\ScheduleException;
 use App\Models\ScheduleTemplate;
+use App\Support\ColumnResolver;
 use Livewire\Component;
 
 class ManagerLocationDetail extends Component
@@ -29,9 +30,10 @@ class ManagerLocationDetail extends Component
         $locationId = $user->current_location_id;
 
         if (!$locationId) {
+            $roleCol = ColumnResolver::roleNameColumn();
             $roleRecord = $user->businessRoles()
                 ->where('business_id', $user->current_business_id)
-                ->whereHas('role', fn($q) => $q->where('nombre', 'NEGOCIO_MANAGER'))
+                ->whereHas('role', fn($q) => $q->where($roleCol, 'NEGOCIO_MANAGER'))
                 ->first();
 
             if ($roleRecord && $roleRecord->location_id) {

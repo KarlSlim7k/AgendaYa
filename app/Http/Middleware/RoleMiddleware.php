@@ -17,7 +17,7 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             abort(403, 'No autenticado.');
         }
 
@@ -42,17 +42,17 @@ class RoleMiddleware
 
             // Si current_business_id es null o no existe la columna, auto-asignar desde business_user_roles
             if (Schema::hasColumn('business_user_roles', 'business_id')) {
-                $effectiveBusinessId = ($hasCurrentBusinessId && !empty($user->current_business_id))
+                $effectiveBusinessId = ($hasCurrentBusinessId && ! empty($user->current_business_id))
                     ? $user->current_business_id
                     : null;
 
                 // Verificar que el negocio activo exista y no esté eliminado
-                if (!empty($effectiveBusinessId) && Schema::hasTable('businesses')) {
+                if (! empty($effectiveBusinessId) && Schema::hasTable('businesses')) {
                     $businessExistsQuery = DB::table('businesses')->where('id', $effectiveBusinessId);
                     if (Schema::hasColumn('businesses', 'deleted_at')) {
                         $businessExistsQuery->whereNull('deleted_at');
                     }
-                    if (!$businessExistsQuery->exists()) {
+                    if (! $businessExistsQuery->exists()) {
                         $effectiveBusinessId = null;
                         if ($hasCurrentBusinessId) {
                             DB::table('users')->where('id', $user->id)->update(['current_business_id' => null]);
@@ -67,7 +67,8 @@ class RoleMiddleware
                         ->join('roles as r', 'r.id', '=', 'bur.role_id')
                         ->where('bur.user_id', $user->id)
                         ->whereIn('r.'.$roleNameColumn, $roleNames)
-                        ->when(Schema::hasColumn('business_user_roles', 'deleted_at'), fn($q) => $q->whereNull('bur.deleted_at'))
+                        ->whereNotNull('bur.business_id')
+                        ->when(Schema::hasColumn('business_user_roles', 'deleted_at'), fn ($q) => $q->whereNull('bur.deleted_at'))
                         ->select('bur.business_id')
                         ->first();
 
@@ -81,7 +82,7 @@ class RoleMiddleware
                                 ->update(['current_business_id' => $effectiveBusinessId]);
                             $user->current_business_id = $effectiveBusinessId;
                             $user->unsetRelation('currentBusiness');
-                            
+
                             // Reload the relation so it's available in the request
                             if (method_exists($user, 'load')) {
                                 $user->load('currentBusiness');
@@ -96,13 +97,14 @@ class RoleMiddleware
             $contextQuery = DB::table('business_user_roles as bur')
                 ->join('roles as r', 'r.id', '=', 'bur.role_id')
                 ->where('bur.user_id', $user->id)
-                ->whereIn('r.'.$roleNameColumn, $roleNames);
+                ->whereIn('r.'.$roleNameColumn, $roleNames)
+                ->whereNotNull('bur.business_id');
 
             if (Schema::hasColumn('business_user_roles', 'deleted_at')) {
                 $contextQuery->whereNull('bur.deleted_at');
             }
 
-            if (!empty($effectiveBusinessId)) {
+            if (! empty($effectiveBusinessId)) {
                 $contextQuery->where('bur.business_id', $effectiveBusinessId);
             }
 
@@ -122,7 +124,7 @@ class RoleMiddleware
                         ->where('bur.user_id', $user->id)
                         ->where('r.'.$roleNameColumn, 'NEGOCIO_MANAGER')
                         ->where('bur.business_id', $effectiveBusinessId)
-                        ->when(Schema::hasColumn('business_user_roles', 'deleted_at'), fn($q) => $q->whereNull('bur.deleted_at'))
+                        ->when(Schema::hasColumn('business_user_roles', 'deleted_at'), fn ($q) => $q->whereNull('bur.deleted_at'))
                         ->whereNotNull('bur.location_id')
                         ->select('bur.location_id')
                         ->first();
@@ -134,7 +136,8 @@ class RoleMiddleware
                             ->update(['current_location_id' => $effectiveLocationId]);
                         $user->current_location_id = $effectiveLocationId;
                     } else {
-                        abort(403, 'No tienes una sucursal asignada. Contacta al administrador del negocio.');
+                        // Manager sin location_id puede acceder al dashboard general
+                        // pero no tendra filtros por sucursal
                     }
                 }
             }
@@ -156,7 +159,7 @@ class RoleMiddleware
                 $hasAnyPlatformRole = $platformRoleQuery->exists();
             }
 
-            if (!$hasAnyPlatformRole && Schema::hasTable('platform_admins')) {
+            if (! $hasAnyPlatformRole && Schema::hasTable('platform_admins')) {
                 $platformAdminQuery = DB::table('platform_admins');
 
                 if (Schema::hasColumn('platform_admins', 'email')) {
@@ -179,7 +182,7 @@ class RoleMiddleware
             }
         }
 
-        if (!$hasRoleInContext && !$hasAnyPlatformRole) {
+        if (! $hasRoleInContext && ! $hasAnyPlatformRole) {
             abort(403, 'No tienes permisos para acceder a este modulo.');
         }
 

@@ -136,7 +136,7 @@ class ManagerRbacTest extends TestCase
         $this->assertContains($response->status(), [403, 404]);
     }
 
-    public function test_manager_without_location_id_gets_403(): void
+    public function test_manager_without_location_id_can_access_dashboard(): void
     {
         $manager = User::factory()->create([
             'current_business_id' => $this->businessA->id,
@@ -155,7 +155,7 @@ class ManagerRbacTest extends TestCase
 
         $response = $this->get('/business/dashboard');
 
-        $response->assertForbidden();
+        $response->assertStatus(200);
     }
 
     public function test_manager_can_create_staff_at_their_location(): void

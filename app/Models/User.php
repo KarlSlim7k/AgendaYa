@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ColumnResolver;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -125,8 +126,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function hasRoleInBusiness(string $roleName, int $businessId, ?int $locationId = null): bool
     {
+        $roleCol = ColumnResolver::roleNameColumn();
+
         $query = $this->businessRoles()
-            ->whereHas('role', fn($q) => $q->where('nombre', $roleName))
+            ->whereHas('role', fn($q) => $q->where($roleCol, $roleName))
             ->where('business_id', $businessId);
 
         if ($locationId !== null) {
@@ -138,9 +141,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function hasPermissionInBusiness(string $permissionName, int $businessId, ?int $locationId = null): bool
     {
+        $permCol = ColumnResolver::permissionNameColumn();
+
         $query = $this->businessRoles()
             ->where('business_id', $businessId)
-            ->whereHas('role.permissions', fn($q) => $q->where('nombre', $permissionName));
+            ->whereHas('role.permissions', fn($q) => $q->where($permCol, $permissionName));
 
         if ($locationId !== null) {
             $query->where('location_id', $locationId);

@@ -15,19 +15,19 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('appointments.index')" :active="request()->routeIs('appointments.*')">
+                    <x-nav-link :href="route('business.appointments.index')" :active="request()->routeIs('business.appointments.*')">
                         {{ __('Citas') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('services.index')" :active="request()->routeIs('services.*')">
+                    <x-nav-link :href="route('business.services.index')" :active="request()->routeIs('business.services.*')">
                         {{ __('Servicios') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('employees.index')" :active="request()->routeIs('employees.*')">
+                    <x-nav-link :href="route('business.employees.index')" :active="request()->routeIs('business.employees.*')">
                         {{ __('Empleados') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('schedules.index')" :active="request()->routeIs('schedules.*')">
+                    <x-nav-link :href="route('business.schedules.index')" :active="request()->routeIs('business.schedules.*')">
                         {{ __('Horarios') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')">
+                    <x-nav-link :href="route('business.reports.index')" :active="request()->routeIs('business.reports.*')">
                         {{ __('Reportes') }}
                     </x-nav-link>
                 </div>
@@ -89,19 +89,19 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('appointments.index')" :active="request()->routeIs('appointments.*')">
+            <x-responsive-nav-link :href="route('business.appointments.index')" :active="request()->routeIs('business.appointments.*')">
                 {{ __('Citas') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('services.index')" :active="request()->routeIs('services.*')">
+            <x-responsive-nav-link :href="route('business.services.index')" :active="request()->routeIs('business.services.*')">
                 {{ __('Servicios') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('employees.index')" :active="request()->routeIs('employees.*')">
+            <x-responsive-nav-link :href="route('business.employees.index')" :active="request()->routeIs('business.employees.*')">
                 {{ __('Empleados') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('schedules.index')" :active="request()->routeIs('schedules.*')">
+            <x-responsive-nav-link :href="route('business.schedules.index')" :active="request()->routeIs('business.schedules.*')">
                 {{ __('Horarios') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')">
+            <x-responsive-nav-link :href="route('business.reports.index')" :active="request()->routeIs('business.reports.*')">
                 {{ __('Reportes') }}
             </x-responsive-nav-link>
         </div>

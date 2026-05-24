@@ -16,7 +16,7 @@ class ScopeByLocation implements Scope
             return;
         }
 
-        if ($user->current_location_id && $user->hasRoleInBusiness('NEGOCIO_MANAGER', $user->current_business_id)) {
+        if ($user->current_location_id && $user->current_business_id && $user->hasRoleInBusiness('NEGOCIO_MANAGER', $user->current_business_id)) {
             $locationColumn = $model instanceof Appointment ? 'business_location_id' : 'location_id';
             $builder->where($locationColumn, $user->current_location_id);
         }

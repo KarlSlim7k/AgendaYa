@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ColumnResolver;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -69,6 +70,8 @@ class Role extends Model
      */
     public function hasPermission(string $permissionName): bool
     {
-        return $this->permissions()->where('nombre', $permissionName)->exists();
+        $permCol = ColumnResolver::permissionNameColumn();
+
+        return $this->permissions()->where($permCol, $permissionName)->exists();
     }
 }

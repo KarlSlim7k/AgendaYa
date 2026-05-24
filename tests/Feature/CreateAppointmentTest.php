@@ -91,7 +91,7 @@ class CreateAppointmentTest extends TestCase
     {
         $this->actingAs($this->user);
         
-        $response = $this->get(route('appointments.create'));
+        $response = $this->get(route('business.appointments.create'));
         
         $response->assertStatus(200);
         $response->assertSeeLivewire('appointments.create-appointment-form');

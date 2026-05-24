@@ -147,7 +147,7 @@ class AdminDashboardRolesSectionTest extends TestCase
         $response = $this->deleteJson(route('admin.role-assignments.destroy', ['id' => $assignment->id]));
 
         $response->assertOk();
-        $this->assertSoftDeleted('business_user_roles', [
+        $this->assertDatabaseMissing('business_user_roles', [
             'id' => $assignment->id,
         ]);
     }

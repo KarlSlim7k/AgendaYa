@@ -21,7 +21,7 @@ class ReportsController extends Controller
 
     public function dashboard(Request $request): JsonResponse
     {
-        $business = $request->user()->currentBusiness();
+        $business = $request->user()->currentBusiness;
 
         if (!$business) {
             return response()->json(['message' => 'No se encontró negocio activo'], 404);
@@ -44,7 +44,7 @@ class ReportsController extends Controller
             'estado' => 'nullable|in:pending,confirmed,completed,cancelled,no_show',
         ]);
 
-        $business = $request->user()->currentBusiness();
+        $business = $request->user()->currentBusiness;
 
         if (!$business) {
             return response()->json(['message' => 'No se encontró negocio activo'], 404);
@@ -70,7 +70,7 @@ class ReportsController extends Controller
             'limit' => 'nullable|integer|min:1|max:20',
         ]);
 
-        $business = $request->user()->currentBusiness();
+        $business = $request->user()->currentBusiness;
 
         if (!$business) {
             return response()->json(['message' => 'No se encontró negocio activo'], 404);
@@ -88,7 +88,7 @@ class ReportsController extends Controller
 
     public function chartData(Request $request): JsonResponse
     {
-        $business = $request->user()->currentBusiness();
+        $business = $request->user()->currentBusiness;
 
         if (!$business) {
             return response()->json(['message' => 'No se encontró negocio activo'], 404);

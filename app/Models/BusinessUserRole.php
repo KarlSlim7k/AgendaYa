@@ -5,15 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Asignación multi-tenant de roles a usuarios por negocio.
- * 
+ *
  * Un usuario puede tener diferentes roles en diferentes negocios:
  * - Juan es STAFF en Negocio A
  * - Juan es ADMIN en Negocio B
- * 
+ *
  * @property int $id
  * @property int $user_id
  * @property int $business_id
@@ -26,7 +25,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class BusinessUserRole extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     /**
      * The attributes that are mass assignable.
@@ -53,7 +52,7 @@ class BusinessUserRole extends Model
 
     /**
      * The "booted" method of the model.
-     * 
+     *
      * Aplica Global Scope para filtrar por business_id del usuario actual.
      */
     protected static function booted(): void
@@ -65,7 +64,7 @@ class BusinessUserRole extends Model
         });
 
         static::creating(function ($model) {
-            if (!$model->asignado_el) {
+            if (! $model->asignado_el) {
                 $model->asignado_el = now();
             }
 

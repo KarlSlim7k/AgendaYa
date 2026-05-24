@@ -80,7 +80,7 @@ class TenantIsolationTest extends TestCase
 
         $appointmentA2 = Appointment::factory()->create([
             'business_id' => $this->businessA->id,
-            'location_id' => $this->locationA2->id,
+            'business_location_id' => $this->locationA2->id,
             'employee_id' => $employeeA2->id,
             'service_id' => $service->id,
         ]);
@@ -108,13 +108,13 @@ class TenantIsolationTest extends TestCase
 
         Appointment::factory()->create([
             'business_id' => $this->businessA->id,
-            'location_id' => $this->locationA1->id,
+            'business_location_id' => $this->locationA1->id,
             'employee_id' => $employeeA1->id,
             'service_id' => $service->id,
         ]);
         Appointment::factory()->create([
             'business_id' => $this->businessA->id,
-            'location_id' => $this->locationA2->id,
+            'business_location_id' => $this->locationA2->id,
             'employee_id' => $employeeA2->id,
             'service_id' => $service->id,
         ]);

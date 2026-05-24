@@ -196,7 +196,7 @@ class StaffManagementServiceTest extends TestCase
 
         $this->assertTrue($result);
 
-        $this->assertSoftDeleted('business_user_roles', [
+        $this->assertDatabaseMissing('business_user_roles', [
             'user_id' => $staffUser->id,
             'business_id' => $this->business->id,
             'location_id' => $this->location1->id,
