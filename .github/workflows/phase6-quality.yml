@@ -19,8 +19,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
-          extensions: mbstring, bcmath, pdo_mysql
+          php-version: '8.4'
+          extensions: mbstring, bcmath, pdo_mysql, pdo_sqlite
           coverage: none
 
       - name: Install Composer dependencies
@@ -89,6 +89,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, bcmath, pdo_sqlite
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel env
+        run: |
+          cp .env.example .env
+          sed -i 's/DB_CONNECTION=mysql/DB_CONNECTION=sqlite/' .env
+          sed -i 's/DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
+          sed -i 's/APP_ENV=production/APP_ENV=testing/' .env
+          sed -i 's/APP_DEBUG=false/APP_DEBUG=true/' .env
+          sed -i 's/SESSION_DRIVER=database/SESSION_DRIVER=file/' .env
+          sed -i 's/CACHE_STORE=database/CACHE_STORE=file/' .env
+          touch database/database.sqlite
+          php artisan key:generate
+          php artisan migrate --force
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -98,14 +120,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install browser binaries
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Build assets
+        run: npm run build
 
-      - name: Start static server
+      - name: Install browser binaries
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Start server
         run: |
-          php -S 127.0.0.1:8088 -t public > /tmp/public-server.log 2>&1 &
+          php artisan serve --port=8088 > /tmp/public-server.log 2>&1 &
           echo $! > /tmp/public-server.pid
-          sleep 2
+          sleep 3
 
       - name: Run browser smoke test
         env:
@@ -129,11 +154,43 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Start static server
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, bcmath, pdo_sqlite
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel env
         run: |
-          php -S 127.0.0.1:8088 -t public > /tmp/public-server.log 2>&1 &
+          cp .env.example .env
+          sed -i 's/DB_CONNECTION=mysql/DB_CONNECTION=sqlite/' .env
+          sed -i 's/DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
+          sed -i 's/APP_ENV=production/APP_ENV=testing/' .env
+          sed -i 's/SESSION_DRIVER=database/SESSION_DRIVER=file/' .env
+          sed -i 's/CACHE_STORE=database/CACHE_STORE=file/' .env
+          touch database/database.sqlite
+          php artisan key:generate
+          php artisan migrate --force
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Node dependencies and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start server
+        run: |
+          php artisan serve --port=8088 > /tmp/public-server.log 2>&1 &
           echo $! > /tmp/public-server.pid
-          sleep 2
+          sleep 3
 
       - name: Lighthouse CI
         uses: treosh/lighthouse-ci-action@v12
