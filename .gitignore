@@ -164,4 +164,5 @@ CLAUDE.md
 skills-lock.json
 
 # Carpetas
+test-results/.phpunit.result.cache
 test-results/
