@@ -60,7 +60,7 @@ jobs:
       - name: Install Linux desktop dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libblkid-dev liblzma-dev libsecret-1-dev libjsoncpp-dev
+          sudo apt-get install -y libgtk-3-dev libblkid-dev liblzma-dev libsecret-1-dev libjsoncpp-dev xvfb
 
       - name: Analyze
         run: flutter analyze
@@ -70,9 +70,9 @@ jobs:
 
       - name: Integration tests (mock API)
         run: |
-          flutter test -d linux integration_test/phase6_booking_mock_api_test.dart
-          flutter test -d linux integration_test/phase6_profile_mock_api_test.dart
-          flutter test -d linux integration_test/phase6_notifications_mock_api_test.dart
+          xvfb-run flutter test -d linux integration_test/phase6_booking_mock_api_test.dart
+          xvfb-run flutter test -d linux integration_test/phase6_profile_mock_api_test.dart
+          xvfb-run flutter test -d linux integration_test/phase6_notifications_mock_api_test.dart
 
       - name: Build release APK
         run: flutter build apk --release --target-platform android-arm64
