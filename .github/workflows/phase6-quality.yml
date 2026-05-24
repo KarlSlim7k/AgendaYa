@@ -24,7 +24,10 @@ jobs:
           coverage: none
 
       - name: Install Composer dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
+        run: |
+          mkdir -p storage/framework/{views,cache,sessions}
+          mkdir -p bootstrap/cache
+          composer install --no-interaction --prefer-dist --no-progress
 
       - name: Prepare Laravel env
         run: |
@@ -96,7 +99,10 @@ jobs:
           extensions: mbstring, bcmath, pdo_sqlite
 
       - name: Install Composer dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
+        run: |
+          mkdir -p storage/framework/{views,cache,sessions}
+          mkdir -p bootstrap/cache
+          composer install --no-interaction --prefer-dist --no-progress
 
       - name: Prepare Laravel env
         run: |
@@ -161,7 +167,10 @@ jobs:
           extensions: mbstring, bcmath, pdo_sqlite
 
       - name: Install Composer dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
+        run: |
+          mkdir -p storage/framework/{views,cache,sessions}
+          mkdir -p bootstrap/cache
+          composer install --no-interaction --prefer-dist --no-progress
 
       - name: Prepare Laravel env
         run: |
