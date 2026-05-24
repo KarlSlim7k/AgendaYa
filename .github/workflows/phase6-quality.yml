@@ -65,9 +65,9 @@ jobs:
 
       - name: Integration tests (mock API)
         run: |
-          flutter test integration_test/phase6_booking_mock_api_test.dart
-          flutter test integration_test/phase6_profile_mock_api_test.dart
-          flutter test integration_test/phase6_notifications_mock_api_test.dart
+          flutter test -d linux integration_test/phase6_booking_mock_api_test.dart
+          flutter test -d linux integration_test/phase6_profile_mock_api_test.dart
+          flutter test -d linux integration_test/phase6_notifications_mock_api_test.dart
 
       - name: Build release APK
         run: flutter build apk --release --target-platform android-arm64
