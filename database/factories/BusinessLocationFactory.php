@@ -38,7 +38,7 @@ class BusinessLocationFactory extends Factory
 
         return [
             'business_id' => Business::factory(),
-            'nombre' => fake()->randomElement(['Sucursal Centro', 'Sucursal Norte', 'Sucursal Sur', 'Matriz', 'Sucursal ' . $colonia]),
+            'nombre' => 'Sucursal ' . fake()->unique()->numerify('####'),
             'direccion' => "{$calle} #{$numero}, Col. {$colonia}",
             'ciudad' => $ciudad['ciudad'],
             'estado' => $ciudad['estado'],
