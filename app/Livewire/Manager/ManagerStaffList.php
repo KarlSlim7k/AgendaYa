@@ -12,10 +12,7 @@ class ManagerStaffList extends Component
 {
     use UsesBusinessLayout;
 
-    public $staff = [];
     public $search = '';
-    public $showRemoveModal = false;
-    public $staffToRemove = null;
     public $availableRoles = [];
 
     protected $sectionLabel = 'Usuarios de Sucursal';
@@ -34,61 +31,54 @@ class ManagerStaffList extends Component
         $this->loadStaff();
     }
 
-    public function loadStaff()
+    public function loadStaff(): void
     {
-        $user = auth()->user();
-        $service = app(StaffManagementService::class);
-        $this->staff = $service->listLocationStaff(
-            $user->current_business_id,
-            $user->current_location_id,
-            $this->search
-        )->toArray();
+        // No-op: la query va en render()
     }
 
-    public function changeRole($userId, $roleId)
+    public function changeRole(int $userId, int $roleId): void
     {
         $user = auth()->user();
         $role = Role::find($roleId);
-        if (!$role) {
+        if (! $role) {
             return;
         }
 
         $roleCol = ColumnResolver::roleNameColumn();
-        $service = app(StaffManagementService::class);
         try {
-            $service->updateStaffRole(
+            app(StaffManagementService::class)->updateStaffRole(
                 $user->current_business_id,
                 $user->current_location_id,
                 $userId,
                 $role->{$roleCol},
                 $user->id
             );
-            $this->loadStaff();
             session()->flash('message', 'Rol actualizado correctamente.');
         } catch (\Exception $e) {
             session()->flash('error', $e->getMessage());
         }
     }
 
-    public function confirmRemove($userId)
-    {
-        $this->staffToRemove = $userId;
-        $this->showRemoveModal = true;
-    }
-
-    public function removeStaff()
+    public function removeStaff(int $assignmentId): void
     {
         $user = auth()->user();
-        $service = app(StaffManagementService::class);
+
+        $assignment = \App\Models\BusinessUserRole::where('id', $assignmentId)
+            ->where('business_id', $user->current_business_id)
+            ->where('location_id', $user->current_location_id)
+            ->first();
+
+        if (! $assignment) {
+            session()->flash('error', 'Usuario no encontrado en esta sucursal.');
+            return;
+        }
+
         try {
-            $service->removeStaffFromLocation(
+            app(StaffManagementService::class)->removeStaffFromLocation(
                 $user->current_business_id,
                 $user->current_location_id,
-                $this->staffToRemove
+                $assignment->user_id
             );
-            $this->showRemoveModal = false;
-            $this->staffToRemove = null;
-            $this->loadStaff();
             session()->flash('message', 'Usuario removido de la sucursal.');
         } catch (\Exception $e) {
             session()->flash('error', $e->getMessage());
@@ -97,6 +87,14 @@ class ManagerStaffList extends Component
 
     public function render()
     {
-        return $this->renderInBusinessLayout('livewire.manager.manager-staff-list', [], 'Usuarios', 'Usuarios de Sucursal');
+        $user = auth()->user();
+        $service = app(StaffManagementService::class);
+        $staff = $service->listLocationStaff(
+            $user->current_business_id,
+            $user->current_location_id,
+            $this->search
+        );
+
+        return $this->renderInBusinessLayout('livewire.manager.manager-staff-list', compact('staff'), 'Usuarios', 'Usuarios de Sucursal');
     }
 }
