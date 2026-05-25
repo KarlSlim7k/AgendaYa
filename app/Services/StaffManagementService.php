@@ -34,14 +34,19 @@ class StaffManagementService
     public function addStaffToLocation(int $businessId, int $locationId, array $userData, int $assignedBy): BusinessUserRole
     {
         return DB::transaction(function () use ($businessId, $locationId, $userData, $assignedBy) {
+            $isNewUser = false;
+            $temporaryPassword = null;
+
             $user = User::where('email', $userData['email'])->first();
 
             if (!$user) {
+                $isNewUser = true;
+                $temporaryPassword = substr(str_shuffle('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$'), 0, 12);
                 $user = User::create([
                     'nombre' => $userData['nombre'],
                     'email' => $userData['email'],
                     'telefono' => $userData['telefono'] ?? null,
-                    'password' => Hash::make(uniqid('staff_', true)),
+                    'password' => Hash::make($temporaryPassword),
                 ]);
             }
 
@@ -71,6 +76,27 @@ class StaffManagementService
                 'assigned_by' => $assignedBy,
                 'asignado_el' => now(),
             ]);
+
+            try {
+                app(\App\Services\AuditService::class)->log(
+                    'staff_created',
+                    $businessUserRole,
+                    null,
+                    ['user_id' => $user->id, 'location_id' => $locationId, 'new_user' => $isNewUser]
+                );
+            } catch (\Throwable $e) {
+            }
+
+            if ($isNewUser && $temporaryPassword) {
+                try {
+                    $business = \App\Models\Business::find($businessId);
+                    $location = \App\Models\BusinessLocation::find($locationId);
+                    if ($business && $location) {
+                        $user->notify(new \App\Notifications\StaffInvitation($temporaryPassword, $business, $location));
+                    }
+                } catch (\Throwable $e) {
+                }
+            }
 
             return $businessUserRole->load(['user', 'role']);
         });
