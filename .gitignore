@@ -85,7 +85,7 @@ web_modules/
 !.env.example
 
 # Local-only tooling and dependency/vendor folders
-.claude/
+.claude/settings.local.json
 vendor/
 storage/
 
@@ -157,11 +157,6 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-
-# Herramientas para agentes
-.agents
-CLAUDE.md
-skills-lock.json
 
 # Carpetas
 test-results/.phpunit.result.cache

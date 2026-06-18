@@ -7,6 +7,50 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 
 ---
 
+## [Manager — Gerente de Sucursal] - 2026-05-24
+
+> Nota: estas entradas se reconstruyeron desde `git log` porque el changelog no se actualizó entre Sprint 3 y esta fecha. Mantén este archivo al día con cada feature significativa — ver `CLAUDE.md`.
+
+### ✨ Agregado
+
+#### Backend
+- `app/Models/Scopes/ScopeByLocation.php`: aislamiento automático por sucursal para el rol `NEGOCIO_MANAGER`
+- `app/Services/LocationReportService.php` y `StaffManagementService.php`
+- `Http/Controllers/Manager/StaffController.php`, `LocationMetricsController.php`, `LocationReportsController.php`
+- Invitación de staff con auditoría (`AuditService`, `AuditLog`) y soporte multi-sucursal
+
+#### Frontend (Livewire)
+- `app/Livewire/Manager/`: `ManagerDashboard`, `ManagerLocationDetail`, `ManagerStaffList`, `ManagerStaffCreate`, `ManagerReports`
+
+#### Tests (manager-p1 a manager-p6)
+- p1: tests de seguridad cross-location + fix de factory
+- p2: tests de componentes Livewire + fix de `ManagerStaffList`
+- p3: 16 tests de KPIs por sucursal
+- p4: staff management — invitación, audit trail, multi-sucursal
+- p5: 22 tests de reportes de sucursal y exportación CSV
+- p6: flujo E2E completo + suite de regresión RBAC
+
+### 🔧 Corregido
+- `phpunit.result.cache` y `test-results/` agregados a `.gitignore`
+
+---
+
+## [Sprint 5 — App Móvil] - 2026-04-12 a 2026-04-13
+
+> Reconstruido desde `git log` (commits "fase 0" a "fase 6 mobile"). La app Flutter en `mobile/` tiene código funcional real, no es un scaffold.
+
+### ✨ Agregado
+- App Flutter `agenda_ya`: estructura completa (fases 0-6) — auth, navegación, servicios HTTP (Dio/http), almacenamiento seguro de tokens, notificaciones locales programadas
+- Integración con APIs Sanctum existentes
+- Tests unitarios y de integración Flutter (`mobile/integration_test/`)
+- CI dedicado para Flutter (análisis estático, integration tests headless con `xvfb-run`, setup Java 17 para Gradle) — marcado como no bloqueante tras estabilización
+
+### 🔧 Corregido
+- Errores de compilación Flutter, warnings de `flutter analyze`
+- Dependencias nativas faltantes en CI (`libsecret-1-dev` para `flutter_secure_storage_linux`, deps de GTK)
+
+---
+
 ## [Sprint 3] - 2026-01-18
 
 ### ✨ Agregado
@@ -177,4 +221,4 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 
 ---
 
-**Última actualización:** 18 de Enero de 2026
+**Última actualización:** 24 de Mayo de 2026

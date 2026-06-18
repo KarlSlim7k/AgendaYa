@@ -44,14 +44,23 @@ Plataforma completa de gestión de citas empresariales con panel web administrat
 - Sistema de notificaciones por email automático
 - Reportes y analytics avanzados
 - Modales de confirmación y UX mejorada
-- Tests completos (153 tests, 891 aserciones)
 
-### Próximo: Sprint 5 - App Móvil
-- Desarrollo de app Flutter para usuarios finales
-- Integración con APIs existentes
-- Autenticación móvil con Sanctum
-- Reserva de citas desde dispositivo móvil
-- Notificaciones push (planeado)
+### Sprint 5: App Móvil (Flutter) - ✅ COMPLETADO
+- App Flutter real en `mobile/` (no es scaffold): auth, búsqueda de negocios, reserva de citas
+- Integración con APIs Sanctum, almacenamiento seguro de tokens (`flutter_secure_storage`)
+- Notificaciones locales programadas (`flutter_local_notifications`)
+- CI de Flutter (análisis estático + integration tests headless)
+
+### Manager (gerente de sucursal) - ✅ COMPLETADO
+- Dashboard, KPIs y reportes por sucursal con exportación CSV
+- Gestión de staff: invitación, alta, auditoría de acciones
+- Scoping estricto por sucursal (`ScopeByLocation`) y tests de seguridad cross-location
+- Flujo E2E y suite de regresión RBAC
+
+### Pendiente / no implementado
+- Notificaciones WhatsApp y push (solo diseñadas en `docs/`, sin código)
+- Pagos (MercadoPago/Stripe) — solo investigación en `docs/SKILLS.md`
+- Migración a Next.js/PostgreSQL — exploratorio, no planificado en firme
 
 ## Estructura del Proyecto
 
@@ -60,20 +69,28 @@ AgendaYa/
 ├── app/                    # Código fuente Laravel
 │   ├── Http/               # Controllers, Requests, Resources
 │   ├── Models/             # Eloquent models con Global Scopes
-│   ├── Livewire/           # 20+ componentes funcionales
+│   ├── Livewire/           # Componentes funcionales por dominio
 │   │   ├── Appointments/   # Gestión de citas
 │   │   ├── Dashboard/      # Panel de métricas
 │   │   ├── Services/       # CRUD servicios
 │   │   ├── Employees/      # CRUD empleados
 │   │   ├── Schedule/       # Gestión de horarios
 │   │   ├── Business/       # Perfil de negocio
-│   │   └── Reports/        # Reportes y analytics
-│   ├── Services/           # Lógica de negocio (AvailabilityService)
-│   ├── Policies/           # Autorización RBAC
-│   └── Notifications/      # Sistema de emails
+│   │   ├── Reports/        # Reportes y analytics
+│   │   ├── Clients/        # Gestión de clientes
+│   │   ├── Locations/      # Sucursales
+│   │   ├── Holidays/       # Feriados/excepciones
+│   │   ├── PublicBooking/  # Reserva pública sin login
+│   │   └── Manager/        # Dashboard, staff y reportes de gerente de sucursal
+│   ├── Services/           # AvailabilityService, AppointmentService, AuditService,
+│   │                       # CacheService, LocationReportService, ReportsService,
+│   │                       # StaffManagementService
+│   ├── Models/Scopes/      # ScopeByLocation (aislamiento por sucursal del manager)
+│   ├── Policies/           # Autorización RBAC por recurso
+│   └── Notifications/      # Email (confirmación, cancelación, recordatorio, invitación staff)
 ├── database/
 │   ├── migrations/         # Migraciones versionadas
-│   ├── seeders/            # Datos de prueba
+│   ├── seeders/            # Datos de prueba + RolesAndPermissionsSeeder
 │   ├── factories/          # Factories para testing
 │   ├── schemas/            # ERD y diagramas
 │   └── sql/                # Scripts MariaDB
@@ -81,19 +98,22 @@ AgendaYa/
 │   ├── motor_disponibilidad_pseudocodigo.md
 │   ├── plan_desarrollo_base_datos.md
 │   └── progreso_sprints/   # Avance por sprints
+├── mobile/                 # App Flutter (agenda_ya) — código real, no scaffold
 ├── public/                 # Punto de entrada web
 ├── resources/
 │   ├── views/              # Blade templates + Livewire
-│   │   ├── livewire/       # 20+ vistas de componentes
+│   │   ├── livewire/       # Vistas de componentes (1:1 con app/Livewire)
 │   │   ├── auth/           # Vistas de autenticación
-│   │   └── layouts/        # Layouts principales
+│   │   └── layouts/        # app, guest, admin, business, public, auth-marketing
 │   ├── css/                # Tailwind CSS
 │   └── js/                 # Alpine.js
 ├── routes/
 │   ├── web.php             # Rutas web (sessions)
-│   └── api.php             # Rutas API (Sanctum)
-└── tests/                  # Tests PHPUnit (326 tests total)
+│   └── api.php             # Rutas API (Sanctum) — v1, Manager, Reports
+└── tests/                  # PHPUnit (tests/Feature, tests/Unit) + Playwright E2E (tests/test-business-panel.cjs)
 ```
+
+Estado actual de tests: ejecuta `php artisan test` para el conteo vigente — no lo fijes como constante en docs, cambia con cada sprint.
 
 ## Documentación
 
@@ -125,9 +145,9 @@ AgendaYa/
 - **Logging completo**: Tracking de envíos y estados
 
 ### ✅ Testing Exhaustivo
-- **326 tests totales**: 2,035 aserciones
-- **Cobertura completa**: CRUD, RBAC, multi-tenancy, concurrencia
+- **Cobertura completa**: CRUD, RBAC, multi-tenancy, concurrencia, scoping por sucursal, flujo E2E de manager
 - **Tests de integración**: APIs, componentes Livewire, notificaciones
+- Conteo vigente: `php artisan test` (no fijar número aquí, queda desactualizado cada sprint)
 
 ## Arquitectura
 
