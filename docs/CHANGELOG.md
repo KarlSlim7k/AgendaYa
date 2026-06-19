@@ -7,6 +7,43 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 
 ---
 
+## [PLATAFORMA_ADMIN — Superadmin de Plataforma] - 2026-06-19
+
+> Módulo de mejora del panel superadmin existente (10 tabs). Agrega configuración Livewire, gestión de administradores de plataforma, atajos de teclado y tests.
+
+### ✨ Agregado
+
+#### Backend (3 Livewire components nuevos)
+- **`Platform/PlatformSettings`** — Convierte los 5 toggles Alpine.js de configuración a Livewire con guardado instantáneo vía `toggle()` y `save()`. Persistencia con `PlatformSetting::updateOrCreate()`. Layout admin con breadcrumbs.
+- **`Platform/PlatformAdminList`** — Lista de administradores de plataforma con search por nombre/email, avatar con iniciales, fecha de creación, botón "Remover" con confirmación, protección auto-removal. Join via `platform_admins.email = users.email`.
+- **`Platform/PlatformAdminCreate`** — Formulario con nombre, email, contraseña y confirmación. Validación completa (required, email unique, password min:8, confirmación match). Crea User + inserta en `platform_admins` en transacción.
+
+#### Frontend (3 vistas nuevas)
+- `livewire/platform/platform-settings.blade.php` — Toggles reactivos con wire:click, wire:loading, breadcrumbs
+- `livewire/platform/platform-admin-list.blade.php` — Tabla responsive con search, remove button, empty state
+- `livewire/platform/platform-admin-create.blade.php` — Formulario con validación inline
+
+#### Rutas (3 nuevas, bajo `admin.platform.*`)
+- `GET /admin/platform/settings` → PlatformSettings
+- `GET /admin/platform/admins` → PlatformAdminList
+- `GET /admin/platform/admins/create` → PlatformAdminCreate
+
+#### Admin Layout (mejoras)
+- **Livewire habilitado** — `@livewireStyles` + `@livewireScripts` añadidos
+- **Keyboard shortcuts** — Alt+D/N/U/C/A/R/F/H/J/L para cada sección del panel. Panel de ayuda visual con botón en sidebar
+- **`{{ $slot }}` soporte** — Livewire components pueden renderizar en admin layout
+- **Breadcrumbs dinámicos** — 3 niveles vía layout data (`$breadcrumbs`, `$sectionLabel`, `$title`)
+- **Sidebar** — Nuevo link "Administradores" en sección Plataforma
+
+#### Tests (15 nuevos)
+- `Platform/PlatformSettingsTest` (6 tests) — view, auth required, toggle email, toggle whatsapp, save all settings, RBAC (403)
+- `Platform/PlatformAdminManagementTest` (9 tests) — list view, shows current admin, auth required, RBAC, create page, create admin, validation required, password confirm, email unique
+
+### Suite completa
+- **445 tests** pasando (430 → +15), **17 fallos pre-existentes**, 0 regresiones.
+
+---
+
 ## [NEGOCIO_ADMIN — Administrador del Negocio] - 2026-06-19
 
 > Módulo completo del rol NEGOCIO_ADMIN (tenant admin). Panel de administración con gestión multi-sucursal de staff/roles, dashboard business-wide, configuración del negocio (reglas de reserva, cancelaciones, marca).
