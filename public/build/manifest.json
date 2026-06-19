@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-Dvjzry3D.css",
+    "file": "assets/app-BvVEMWOD.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -8,6 +8,42 @@
     "file": "assets/app-BR77_l1h.js",
     "name": "app",
     "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/availability.js": {
+    "file": "assets/availability-QTCeeEQk.js",
+    "name": "availability",
+    "src": "resources/js/availability.js",
+    "isEntry": true
+  },
+  "resources/js/businesses.js": {
+    "file": "assets/businesses-D6TfJ8ej.js",
+    "name": "businesses",
+    "src": "resources/js/businesses.js",
+    "isEntry": true
+  },
+  "resources/js/my-appointments.js": {
+    "file": "assets/my-appointments-DNNAYBef.js",
+    "name": "my-appointments",
+    "src": "resources/js/my-appointments.js",
+    "isEntry": true
+  },
+  "resources/js/notifications.js": {
+    "file": "assets/notifications-By2hcrYt.js",
+    "name": "notifications",
+    "src": "resources/js/notifications.js",
+    "isEntry": true
+  },
+  "resources/js/profile.js": {
+    "file": "assets/profile-Dw7-X-6A.js",
+    "name": "profile",
+    "src": "resources/js/profile.js",
+    "isEntry": true
+  },
+  "resources/js/pwa.js": {
+    "file": "assets/pwa-CmYH_yuc.js",
+    "name": "pwa",
+    "src": "resources/js/pwa.js",
     "isEntry": true
   }
 }
