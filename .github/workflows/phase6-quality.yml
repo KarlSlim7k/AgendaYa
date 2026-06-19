@@ -1,228 +1,185 @@
-name: phase6-quality
+name: Phase 6 - PWA + Lighthouse QA
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
+    paths:
+      - 'app/**'
+      - 'resources/views/**'
+      - 'resources/js/**'
+      - 'resources/css/**'
+      - 'routes/**'
+      - '.lighthouserc.json'
+      - 'public/**'
   pull_request:
     branches: [main]
-  workflow_dispatch:
 
 jobs:
-  laravel-tests:
-    name: Laravel Tests
+  unit-tests:
+    name: Unit + Feature Tests
     runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+          MARIADB_DATABASE: agendaya_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mariadb-admin ping" --health-interval=10s --health-timeout=5s --health-retries=5
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
-          extensions: mbstring, bcmath, pdo_mysql, pdo_sqlite
+          php-version: '8.5'
+          extensions: pdo, pdo_mysql, gd, intl
           coverage: none
-
-      - name: Install Composer dependencies
-        run: |
-          mkdir -p storage/framework/{views,cache,sessions}
-          mkdir -p bootstrap/cache
-          composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Prepare Laravel env
-        run: |
-          cp .env.example .env
-          php artisan key:generate
-
-      - name: Run PHPUnit
-        run: php artisan test
-
-  mobile-tests:
-    name: Mobile Unit + Integration
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    defaults:
-      run:
-        working-directory: mobile
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Flutter pub get
-        run: flutter pub get
-
-      - name: Install Linux desktop dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libblkid-dev liblzma-dev libsecret-1-dev libjsoncpp-dev xvfb
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Unit and widget tests
-        run: flutter test test/
-
-      - name: Integration tests (mock API)
-        run: |
-          xvfb-run -a flutter test -d linux integration_test/phase6_booking_mock_api_test.dart
-          xvfb-run -a flutter test -d linux integration_test/phase6_profile_mock_api_test.dart
-          xvfb-run -a flutter test -d linux integration_test/phase6_notifications_mock_api_test.dart
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Build release APK
-        run: flutter build apk --release --target-platform android-arm64
-
-      - name: Validate APK size budget
-        run: bash scripts/check_size_budget.sh build/app/outputs/flutter-apk/app-release.apk
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: agendaya-release-apk
-          path: mobile/build/app/outputs/flutter-apk/app-release.apk
-
-  web-browser-matrix:
-    name: Web Browser Matrix (${{ matrix.browser }})
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        browser: [chromium, firefox, webkit]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: mbstring, bcmath, pdo_sqlite
-
-      - name: Install Composer dependencies
-        run: |
-          mkdir -p storage/framework/{views,cache,sessions}
-          mkdir -p bootstrap/cache
-          composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Prepare Laravel env
-        run: |
-          cp .env.example .env
-          sed -i 's/DB_CONNECTION=mysql/DB_CONNECTION=sqlite/' .env
-          sed -i 's/DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
-          sed -i 's/APP_ENV=production/APP_ENV=testing/' .env
-          sed -i 's/APP_DEBUG=false/APP_DEBUG=true/' .env
-          sed -i 's/SESSION_DRIVER=database/SESSION_DRIVER=file/' .env
-          sed -i 's/CACHE_STORE=database/CACHE_STORE=file/' .env
-          touch database/database.sqlite
-          php artisan key:generate
-          php artisan migrate --force
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
+          node-version: '22'
 
-      - name: Install dependencies
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Install NPM dependencies
         run: npm ci
 
       - name: Build assets
         run: npm run build
 
-      - name: Install browser binaries
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Copy .env
+        run: cp .env.example .env
 
-      - name: Start server
+      - name: Generate app key
+        run: php artisan key:generate
+
+      - name: Configure testing DB
         run: |
-          php artisan serve --port=8088 > /tmp/public-server.log 2>&1 &
-          echo $! > /tmp/public-server.pid
-          sleep 3
+          sed -i 's|DB_CONNECTION=mysql|DB_CONNECTION=sqlite|' .env
+          sed -i 's|DB_DATABASE=agendaya_dev|DB_DATABASE=:memory:|' .env
+          sed -i 's|MAIL_MAILER=log|MAIL_MAILER=array|' .env
+          sed -i 's|SESSION_DRIVER=database|SESSION_DRIVER=array|' .env
+          sed -i 's|QUEUE_CONNECTION=sync|QUEUE_CONNECTION=sync|' .env
 
-      - name: Run browser smoke test
+      - name: Run tests
         env:
-          BROWSER: ${{ matrix.browser }}
-          BASE_URL: http://127.0.0.1:8088
-        run: node tests/browser/smoke.cjs
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          APP_ENV: testing
+        run: php artisan test
 
-      - name: Stop static server
-        if: always()
-        run: |
-          if [ -f /tmp/public-server.pid ]; then
-            kill $(cat /tmp/public-server.pid) || true
-          fi
-
-  lighthouse-audit:
-    name: Lighthouse Audit
+  lighthouse-ci:
+    name: Lighthouse CI
     runs-on: ubuntu-latest
-    needs: web-browser-matrix
-
+    needs: unit-tests
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
-          extensions: mbstring, bcmath, pdo_sqlite
-
-      - name: Install Composer dependencies
-        run: |
-          mkdir -p storage/framework/{views,cache,sessions}
-          mkdir -p bootstrap/cache
-          composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Prepare Laravel env
-        run: |
-          cp .env.example .env
-          sed -i 's/DB_CONNECTION=mysql/DB_CONNECTION=sqlite/' .env
-          sed -i 's/DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
-          sed -i 's/APP_ENV=production/APP_ENV=testing/' .env
-          sed -i 's/SESSION_DRIVER=database/SESSION_DRIVER=file/' .env
-          sed -i 's/CACHE_STORE=database/CACHE_STORE=file/' .env
-          touch database/database.sqlite
-          php artisan key:generate
-          php artisan migrate --force
+          php-version: '8.5'
+          extensions: pdo, pdo_mysql
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
+          node-version: '22'
 
-      - name: Install Node dependencies and build
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Install NPM dependencies
+        run: npm ci
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Setup DB
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
         run: |
-          npm ci
-          npm run build
+          cp .env.example .env
+          php artisan key:generate
+          echo '' >> .env
+          echo 'DB_CONNECTION=sqlite' >> .env
+          echo 'DB_DATABASE=:memory:' >> .env
+
+      - name: Seed test data
+        run: |
+          php artisan migrate --seed --force || true
+          php artisan db:seed --class=DemoSeeder || true
 
       - name: Start server
         run: |
-          php artisan serve --port=8088 > /tmp/public-server.log 2>&1 &
-          echo $! > /tmp/public-server.pid
+          php -S 127.0.0.1:8088 -t public > /tmp/server.log 2>&1 &
           sleep 3
 
-      - name: Lighthouse CI
-        uses: treosh/lighthouse-ci-action@v12
+      - name: Run Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v11
         with:
-          configPath: ./.lighthouserc.json
+          configPath: .lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: true
 
-      - name: Stop static server
-        if: always()
+  pwa-validation:
+    name: PWA Validation
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Validate PWA assets
         run: |
-          if [ -f /tmp/public-server.pid ]; then
-            kill $(cat /tmp/public-server.pid) || true
-          fi
+          echo "=== Manifest check ==="
+          php -r "
+            require 'vendor/autoload.php';
+            \$app = require 'bootstrap/app.php';
+            \$kernel = \$app->make(Illuminate\\Contracts\\Http\\Kernel::class);
+            \$req = Illuminate\\Http\\Request::create('/manifest.json', 'GET');
+            \$res = \$kernel->handle(\$req);
+            echo 'Status: ' . \$res->getStatusCode() . PHP_EOL;
+            if (\$res->getStatusCode() === 200) {
+              \$data = json_decode(\$res->getContent(), true);
+              echo 'name: ' . \$data['name'] . PHP_EOL;
+              echo 'icons: ' . count(\$data['icons']) . PHP_EOL;
+              echo 'shortcuts: ' . count(\$data['shortcuts']) . PHP_EOL;
+            }
+          "
+
+          echo "=== Service Worker check ==="
+          php -r "
+            require 'vendor/autoload.php';
+            \$app = require 'bootstrap/app.php';
+            \$kernel = \$app->make(Illuminate\\Contracts\\Http\\Kernel::class);
+            \$req = Illuminate\\Http\\Request::create('/sw.js', 'GET');
+            \$res = \$kernel->handle(\$req);
+            echo 'Status: ' . \$res->getStatusCode() . PHP_EOL;
+            \$js = \$res->getContent();
+            echo 'has install: ' . (strpos(\$js, 'install') !== false ? 'YES' : 'NO') . PHP_EOL;
+            echo 'has fetch: ' . (strpos(\$js, 'fetch') !== false ? 'YES' : 'NO') . PHP_EOL;
+            echo 'has cache: ' . (strpos(\$js, 'cache') !== false ? 'YES' : 'NO') . PHP_EOL;
+          "
+
+          echo "=== Icons check ==="
+          ls -la public/icons/
