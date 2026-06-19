@@ -8,6 +8,19 @@
 
 const API_BASE = '/api/v1';
 
+// Asegurar disponibilidad inmediata en caso de que Alpine.js ya est\u00e9 inicializado
+const ensureGlobalFunctions = () => {
+    if (!window.businessesDiscovery) {
+        window.businessesDiscovery = businessesDiscovery;
+    }
+    if (!window.businessDetail) {
+        window.businessDetail = businessDetail;
+    }
+};
+
+document.addEventListener('DOMContentLoaded', ensureGlobalFunctions);
+ensureGlobalFunctions();
+
 function businessesDiscovery() {
     return {
         businesses: [],
