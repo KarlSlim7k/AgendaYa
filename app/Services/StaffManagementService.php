@@ -31,9 +31,9 @@ class StaffManagementService
         return $query->orderBy('created_at', 'desc')->get();
     }
 
-    public function addStaffToLocation(int $businessId, int $locationId, array $userData, int $assignedBy): BusinessUserRole
+    public function addStaffToLocation(int $businessId, int $locationId, array $userData, int $assignedBy, ?string $roleName = null): BusinessUserRole
     {
-        return DB::transaction(function () use ($businessId, $locationId, $userData, $assignedBy) {
+        return DB::transaction(function () use ($businessId, $locationId, $userData, $assignedBy, $roleName) {
             $isNewUser = false;
             $temporaryPassword = null;
 
@@ -51,27 +51,29 @@ class StaffManagementService
             }
 
             $roleCol = ColumnResolver::roleNameColumn();
-            $staffRole = Role::where($roleCol, 'NEGOCIO_STAFF')->first();
+            $targetRoleName = $roleName ?? 'NEGOCIO_STAFF';
+            $targetRole = Role::where($roleCol, $targetRoleName)->first();
 
-            if (!$staffRole) {
-                throw new \RuntimeException('El rol NEGOCIO_STAFF no existe en el sistema.');
+            if (!$targetRole) {
+                throw new \RuntimeException("El rol {$targetRoleName} no existe en el sistema.");
             }
 
             $existing = BusinessUserRole::query()
                 ->where('user_id', $user->id)
                 ->where('business_id', $businessId)
                 ->where('location_id', $locationId)
-                ->where('role_id', $staffRole->id)
+                ->where('role_id', $targetRole->id)
                 ->first();
 
             if ($existing) {
-                throw new \RuntimeException('El usuario ya tiene el rol de STAFF en esta sucursal.');
+                $existingRoleName = $targetRoleName === 'NEGOCIO_MANAGER' ? 'MANAGER' : 'STAFF';
+                throw new \RuntimeException("El usuario ya tiene el rol de {$existingRoleName} en esta sucursal.");
             }
 
             $businessUserRole = BusinessUserRole::create([
                 'user_id' => $user->id,
                 'business_id' => $businessId,
-                'role_id' => $staffRole->id,
+                'role_id' => $targetRole->id,
                 'location_id' => $locationId,
                 'assigned_by' => $assignedBy,
                 'asignado_el' => now(),
@@ -102,7 +104,7 @@ class StaffManagementService
         });
     }
 
-    public function updateStaffRole(int $businessId, int $locationId, int $userId, string $newRoleName, int $assignedBy): BusinessUserRole
+    public function updateStaffRole(int $businessId, int $locationId, int $userId, string $newRoleName, int $assignedBy, bool $isAdmin = false): BusinessUserRole
     {
         $roleCol = ColumnResolver::roleNameColumn();
         $newRole = Role::where($roleCol, $newRoleName)->first();
@@ -111,8 +113,12 @@ class StaffManagementService
             throw new \RuntimeException('El rol especificado no existe.');
         }
 
-        if ($newRole->nivel_jerarquia >= 2) {
+        if (!$isAdmin && $newRole->nivel_jerarquia >= 2) {
             throw new \RuntimeException('No tienes permiso para asignar este rol.');
+        }
+
+        if ($newRole->nivel_jerarquia >= ($isAdmin ? 4 : 3)) {
+            throw new \RuntimeException('No puedes asignar este rol.');
         }
 
         $businessUserRole = BusinessUserRole::where('business_id', $businessId)
@@ -193,6 +199,15 @@ class StaffManagementService
         $roleCol = ColumnResolver::roleNameColumn();
 
         return Role::whereIn($roleCol, ['NEGOCIO_STAFF', 'USUARIO_FINAL'])
+            ->orderBy('nivel_jerarquia')
+            ->get(['id', $roleCol, 'display_name', 'nivel_jerarquia']);
+    }
+
+    public function getAvailableRolesForAdmin(): Collection
+    {
+        $roleCol = ColumnResolver::roleNameColumn();
+
+        return Role::whereIn($roleCol, ['NEGOCIO_STAFF', 'USUARIO_FINAL', 'NEGOCIO_MANAGER'])
             ->orderBy('nivel_jerarquia')
             ->get(['id', $roleCol, 'display_name', 'nivel_jerarquia']);
     }

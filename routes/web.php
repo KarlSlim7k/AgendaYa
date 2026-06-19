@@ -25,6 +25,10 @@ use App\Livewire\Manager\ManagerReports;
 use App\Livewire\Staff\StaffDashboard;
 use App\Livewire\Staff\StaffAppointments;
 use App\Livewire\Staff\StaffProfile;
+use App\Livewire\Admin\AdminDashboard;
+use App\Livewire\Admin\AdminStaffList;
+use App\Livewire\Admin\AdminStaffCreate;
+use App\Livewire\Admin\AdminBusinessSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -114,6 +118,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->with('role')
             ->first()?->role?->nombre ?? 'USUARIO_FINAL';
 
+        if ($userRole === 'NEGOCIO_ADMIN') {
+            return redirect()->route('business.admin.dashboard');
+        }
+
         if ($userRole === 'NEGOCIO_MANAGER') {
             return redirect()->route('business.manager.dashboard');
         }
@@ -156,6 +164,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     Route::get('/dashboard', StaffDashboard::class)->name('dashboard');
                     Route::get('/appointments', StaffAppointments::class)->name('appointments');
                     Route::get('/profile', StaffProfile::class)->name('profile');
+                });
+
+            // Rutas de NEGOCIO_ADMIN (gestión avanzada del negocio)
+            Route::prefix('admin')
+                ->name('admin.')
+                ->middleware(['auth', 'role:NEGOCIO_ADMIN'])
+                ->group(function () {
+                    Route::get('/dashboard', AdminDashboard::class)->name('dashboard');
+                    Route::get('/staff', AdminStaffList::class)->name('staff');
+                    Route::get('/staff/create', AdminStaffCreate::class)->name('staff.create');
+                    Route::get('/settings', AdminBusinessSettings::class)->name('settings');
                 });
         });
 

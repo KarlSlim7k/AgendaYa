@@ -29,7 +29,8 @@
 
     $isManagerRoute = request()->routeIs('business.manager.*');
     $isStaffRoute = request()->routeIs('business.staff.*');
-    $currentSection = $isManagerRoute ? 'manager' : ($isStaffRoute ? 'staff' : (request()->routeIs('business.dashboard') ? 'dashboard' : (request()->routeIs('business.appointments.*') ? 'appointments' : (request()->routeIs('business.services.*') ? 'services' : (request()->routeIs('business.employees.*') ? 'employees' : (request()->routeIs('business.schedules.*') ? 'schedules' : (request()->routeIs('business.reports.*') ? 'reports' : (request()->routeIs('business.profile') ? 'profile' : (request()->routeIs('business.clients.*') ? 'clients' : (request()->routeIs('business.locations.*') ? 'locations' : (request()->routeIs('business.holidays.*') ? 'holidays' : 'dashboard')))))))))));
+    $isAdminRoute = request()->routeIs('business.admin.*');
+    $currentSection = $isAdminRoute ? 'admin' : ($isManagerRoute ? 'manager' : ($isStaffRoute ? 'staff' : (request()->routeIs('business.dashboard') ? 'dashboard' : (request()->routeIs('business.appointments.*') ? 'appointments' : (request()->routeIs('business.services.*') ? 'services' : (request()->routeIs('business.employees.*') ? 'employees' : (request()->routeIs('business.schedules.*') ? 'schedules' : (request()->routeIs('business.reports.*') ? 'reports' : (request()->routeIs('business.profile') ? 'profile' : (request()->routeIs('business.clients.*') ? 'clients' : (request()->routeIs('business.locations.*') ? 'locations' : (request()->routeIs('business.holidays.*') ? 'holidays' : 'dashboard'))))))))))));
     $managerSection = request()->routeIs('business.manager.reports') ? 'manager_reports' : (request()->routeIs('business.manager.dashboard') ? 'manager_dashboard' : (request()->routeIs('business.manager.location') ? 'manager_location' : (request()->routeIs('business.manager.staff') ? 'manager_staff' : '')));
 
     $dashboardRoute = $isManager ? route('business.manager.dashboard') : route('business.dashboard');
@@ -72,6 +73,26 @@
             $breadcrumbs = [
                 ['label' => 'Dashboard', 'url' => route('business.staff.dashboard')],
                 ['label' => 'Mi Perfil', 'url' => null],
+            ];
+        }
+    } elseif ($isAdminRoute) {
+        if (request()->routeIs('business.admin.dashboard')) {
+            $breadcrumbs = [['label' => 'Admin Dashboard', 'url' => null]];
+        } elseif (request()->routeIs('business.admin.staff')) {
+            $breadcrumbs = [
+                ['label' => 'Admin Dashboard', 'url' => route('business.admin.dashboard')],
+                ['label' => 'Staff Management', 'url' => null],
+            ];
+        } elseif (request()->routeIs('business.admin.staff.create')) {
+            $breadcrumbs = [
+                ['label' => 'Admin Dashboard', 'url' => route('business.admin.dashboard')],
+                ['label' => 'Staff Management', 'url' => route('business.admin.staff')],
+                ['label' => 'Nuevo Usuario', 'url' => null],
+            ];
+        } elseif (request()->routeIs('business.admin.settings')) {
+            $breadcrumbs = [
+                ['label' => 'Admin Dashboard', 'url' => route('business.admin.dashboard')],
+                ['label' => 'Configuración', 'url' => null],
             ];
         }
     } elseif (request()->routeIs('business.dashboard')) {
@@ -218,83 +239,64 @@
                             </a>
                         </div>
                     </section>
-                @elseif($isStaff)
-                    <section>
-                        <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Personal</p>
-                        <div class="mt-2 space-y-0.5">
-                            <a href="{{ route('business.staff.dashboard') }}" class="{{ request()->routeIs('business.staff.dashboard') ? $activeLinkClass : $baseLinkClass }}">
-                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0v5.5h-5.5a.75.75 0 0 0 0 1.5h5.5v5.5a.75.75 0 0 0 1.5 0v-5.5h5.5a.75.75 0 0 0 0-1.5h-5.5v-5.5Z" /></svg>
-                                <span>Dashboard</span>
-                            </a>
-                            <a href="{{ route('business.staff.appointments') }}" class="{{ request()->routeIs('business.staff.appointments') ? $activeLinkClass : $baseLinkClass }}">
-                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.75A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18h-11.5A2.25 2.25 0 0 1 2 15.75v-9.5A2.25 2.25 0 0 1 4.25 4H5V2.75A.75.75 0 0 1 5.75 2Z" /></svg>
-                                <span>Mis Citas</span>
-                            </a>
-                            <a href="{{ route('business.staff.profile') }}" class="{{ request()->routeIs('business.staff.profile') ? $activeLinkClass : $baseLinkClass }}">
-                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 14a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z" clip-rule="evenodd" /></svg>
-                                <span>Mi Perfil</span>
-                            </a>
-                            <a href="{{ route('business.clients.index') }}" class="{{ $currentSection === 'clients' ? $activeLinkClass : $baseLinkClass }}">
-                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M7 8a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM14.5 9.5a1.25 1.25 0 1 1 2.5 0 1.25 1.25 0 0 1-2.5 0ZM10.95 15.5a4.496 4.496 0 0 0-2.243-.934A3.5 3.5 0 0 1 3.5 11H2a5 5 0 0 0 3 4.583V17a1 1 0 1 0 2 0v-1.5a1 1 0 0 0-1-1h-1a4.496 4.496 0 0 0 2.243.934A4.503 4.503 0 0 1 10.95 15.5Zm2.05.5a4.503 4.503 0 0 0-3.543 0A3.5 3.5 0 0 1 13 17v1a1 1 0 1 0 2 0v-1.5a1 1 0 0 0-1-1h-1Z" /></svg>
-                                <span>Clientes</span>
-                            </a>
-                        </div>
-                    </section>
-                    <section>
-                        <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Acceso Rápido</p>
-                        <div class="mt-2 space-y-0.5">
-                            <a href="{{ route('business.appointments.calendar') }}" class="{{ request()->routeIs('business.appointments.calendar') ? $activeLinkClass : $baseLinkClass }}">
-                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.75A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18h-9.5A2.25 2.25 0 0 1 4 15.75v-9.5A2.25 2.25 0 0 1 6.25 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1.75 4.25v9.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-9.5a.75.75 0 0 0-.75-.75h-9.5a.75.75 0 0 0-.75.75Z" clip-rule="evenodd" /></svg>
-                                <span>Calendario</span>
-                            </a>
-                            <a href="{{ route('business.schedules.index') }}" class="{{ request()->routeIs('business.schedules.index') ? $activeLinkClass : $baseLinkClass }}">
-                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.75A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18h-9.5A2.25 2.25 0 0 1 4 15.75v-9.5A2.25 2.25 0 0 1 6.25 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1.75 4.25v9.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-9.5a.75.75 0 0 0-.75-.75h-9.5a.75.75 0 0 0-.75.75Z" clip-rule="evenodd" /></svg>
-                                <span>Horarios</span>
-                            </a>
-                        </div>
-                    </section>
-                @else
-                    <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Principal</p>
+                @elseif($isAdmin)
+                    <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Administración</p>
                     <div class="mt-2 space-y-0.5">
-                        <a href="{{ route('business.dashboard') }}" class="{{ $currentSection === 'dashboard' ? $activeLinkClass : $baseLinkClass }}">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v5.5h-5.5a.75.75 0 0 0 0 1.5h5.5v5.5a.75.75 0 0 0 1.5 0v-5.5h5.5a.75.75 0 0 0 0-1.5h-5.5v-5.5Z" />
-                            </svg>
+                        <a href="{{ route('business.admin.dashboard') }}" class="{{ request()->routeIs('business.admin.dashboard') ? $activeLinkClass : $baseLinkClass }}">
+                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0v5.5h-5.5a.75.75 0 0 0 0 1.5h5.5v5.5a.75.75 0 0 0 1.5 0v-5.5h5.5a.75.75 0 0 0 0-1.5h-5.5v-5.5Z" /></svg>
                             <span>Dashboard</span>
                         </a>
-
-                        <a href="{{ route('business.appointments.index') }}" class="{{ $currentSection === 'appointments' ? $activeLinkClass : $baseLinkClass }}">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.75A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18h-11.5A2.25 2.25 0 0 1 2 15.75v-9.5A2.25 2.25 0 0 1 4.25 4H5V2.75A.75.75 0 0 1 5.75 2Z" />
-                            </svg>
-                            <span>Citas</span>
+                        <a href="{{ route('business.admin.staff') }}" class="{{ request()->routeIs('business.admin.staff*') ? $activeLinkClass : $baseLinkClass }}">
+                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 14a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z" /></svg>
+                            <span>Staff Management</span>
                         </a>
-
-                        <a href="{{ route('business.clients.index') }}" class="{{ $currentSection === 'clients' ? $activeLinkClass : $baseLinkClass }}">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M7 8a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM14.5 9.5a1.25 1.25 0 1 1 2.5 0 1.25 1.25 0 0 1-2.5 0ZM10.95 15.5a4.496 4.496 0 0 0-2.243-.934A3.5 3.5 0 0 1 3.5 11H2a5 5 0 0 0 3 4.583V17a1 1 0 1 0 2 0v-1.5a1 1 0 0 0-1-1h-1a4.496 4.496 0 0 0 2.243.934A4.503 4.503 0 0 1 10.95 15.5Zm2.05.5a4.503 4.503 0 0 0-3.543 0A3.5 3.5 0 0 1 13 17v1a1 1 0 1 0 2 0v-1.5a1 1 0 0 0-1-1h-1Z" />
-                            </svg>
-                            <span>Clientes</span>
-                        </a>
-
-                        <a href="{{ route('business.services.index') }}" class="{{ $currentSection === 'services' ? $activeLinkClass : $baseLinkClass }}">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M11.983 1.907a.75.75 0 0 0-1.5 0L10.25 8H5.75a.75.75 0 0 0 0 1.5h4.5v6.593a.75.75 0 0 0 1.5 0V9.5h4.5a.75.75 0 0 0 0-1.5h-4.5V1.907Z" />
-                            </svg>
-                            <span>Servicios</span>
-                        </a>
-
-                        <a href="{{ route('business.employees.index') }}" class="{{ $currentSection === 'employees' ? $activeLinkClass : $baseLinkClass }}">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 14a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z" />
-                            </svg>
-                            <span>Empleados</span>
+                        <a href="{{ route('business.admin.settings') }}" class="{{ request()->routeIs('business.admin.settings') ? $activeLinkClass : $baseLinkClass }}">
+                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.84 1.804a1 1 0 0 1 1.32-.753l.163.058a1.75 1.75 0 0 0 1.354 0l.163-.058a1 1 0 0 1 1.32.753l.034.17a1.75 1.75 0 0 0 .99 1.224l.157.074a1 1 0 0 1 .43 1.404l-.088.15a1.75 1.75 0 0 0 0 1.748l.088.15a1 1 0 0 1-.43 1.404l-.157.074a1.75 1.75 0 0 0-.99 1.224l-.034.17a1 1 0 0 1-1.32.753l-.163-.058a1.75 1.75 0 0 0-1.354 0l-.163.058a1 1 0 0 1-1.32-.753l-.034-.17a1.75 1.75 0 0 0-.99-1.224l-.157-.074a1 1 0 0 1-.43-1.404l.088-.15a1.75 1.75 0 0 0 0-1.748l-.088-.15a1 1 0 0 1 .43-1.404l.157-.074a1.75 1.75 0 0 0 .99-1.224l.034-.17Zm2.16 7.696a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" clip-rule="evenodd" /></svg>
+                            <span>Configuración</span>
                         </a>
                     </div>
-                </section>
+                    <section class="mt-5">
+                        <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Principal</p>
+                        <div class="mt-2 space-y-0.5">
+                            <a href="{{ route('business.dashboard') }}" class="{{ $currentSection === 'dashboard' ? $activeLinkClass : $baseLinkClass }}">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v5.5h-5.5a.75.75 0 0 0 0 1.5h5.5v5.5a.75.75 0 0 0 1.5 0v-5.5h5.5a.75.75 0 0 0 0-1.5h-5.5v-5.5Z" />
+                                </svg>
+                                <span>Panel General</span>
+                            </a>
+
+                            <a href="{{ route('business.appointments.index') }}" class="{{ $currentSection === 'appointments' ? $activeLinkClass : $baseLinkClass }}">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.75A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18h-11.5A2.25 2.25 0 0 1 2 15.75v-9.5A2.25 2.25 0 0 1 4.25 4H5V2.75A.75.75 0 0 1 5.75 2Z" />
+                                </svg>
+                                <span>Citas</span>
+                            </a>
+
+                            <a href="{{ route('business.clients.index') }}" class="{{ $currentSection === 'clients' ? $activeLinkClass : $baseLinkClass }}">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M7 8a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM14.5 9.5a1.25 1.25 0 1 1 2.5 0 1.25 1.25 0 0 1-2.5 0ZM10.95 15.5a4.496 4.496 0 0 0-2.243-.934A3.5 3.5 0 0 1 3.5 11H2a5 5 0 0 0 3 4.583V17a1 1 0 1 0 2 0v-1.5a1 1 0 0 0-1-1h-1a4.496 4.496 0 0 0 2.243.934A4.503 4.503 0 0 1 10.95 15.5Zm2.05.5a4.503 4.503 0 0 0-3.543 0A3.5 3.5 0 0 1 13 17v1a1 1 0 1 0 2 0v-1.5a1 1 0 0 0-1-1h-1Z" />
+                                </svg>
+                                <span>Clientes</span>
+                            </a>
+
+                            <a href="{{ route('business.services.index') }}" class="{{ $currentSection === 'services' ? $activeLinkClass : $baseLinkClass }}">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M11.983 1.907a.75.75 0 0 0-1.5 0L10.25 8H5.75a.75.75 0 0 0 0 1.5h4.5v6.593a.75.75 0 0 0 1.5 0V9.5h4.5a.75.75 0 0 0 0-1.5h-4.5V1.907Z" />
+                                </svg>
+                                <span>Servicios</span>
+                            </a>
+
+                            <a href="{{ route('business.employees.index') }}" class="{{ $currentSection === 'employees' ? $activeLinkClass : $baseLinkClass }}">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 14a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z" />
+                                </svg>
+                                <span>Empleados</span>
+                            </a>
+                        </div>
+                    </section>
 
                 <section>
-                    <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Gestion</p>
+                    <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Gestión</p>
                     <div class="mt-2 space-y-0.5">
                         <a href="{{ route('business.schedules.index') }}" class="{{ $currentSection === 'schedules' ? $activeLinkClass : $baseLinkClass }}">
                             <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -331,15 +333,6 @@
                             <span>Reportes</span>
                         </a>
 
-                        @if($isManager)
-                        <a href="{{ route('business.manager.reports') }}" class="{{ $managerSection === 'manager_reports' ? $activeLinkClass : $baseLinkClass }}">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M1 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4zm12 4a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM4 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm2-6a1 1 0 0 0-2 0v1H3a1 1 0 0 0 0 2h3V3zm8 0a1 1 0 0 1 2 0v1h1a1 1 0 1 1 0 2h-3V3zm-8 10a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2H6z" clip-rule="evenodd" />
-                            </svg>
-                            <span>Reportes Sucursal</span>
-                        </a>
-                        @endif
-
                         <a href="{{ route('business.profile') }}" class="{{ $currentSection === 'profile' ? $activeLinkClass : $baseLinkClass }}">
                             <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M7.84 1.804a1 1 0 0 1 1.32-.753l.163.058a1.75 1.75 0 0 0 1.354 0l.163-.058a1 1 0 0 1 1.32.753l.034.17a1.75 1.75 0 0 0 .99 1.224l.157.074a1 1 0 0 1 .43 1.404l-.088.15a1.75 1.75 0 0 0 0 1.748l.088.15a1 1 0 0 1-.43 1.404l-.157.074a1.75 1.75 0 0 0-.99 1.224l-.034.17a1 1 0 0 1-1.32.753l-.163-.058a1.75 1.75 0 0 0-1.354 0l-.163.058a1 1 0 0 1-1.32-.753l-.034-.17a1.75 1.75 0 0 0-.99-1.224l-.157-.074a1 1 0 0 1-.43-1.404l.088-.15a1.75 1.75 0 0 0 0-1.748l-.088-.15a1 1 0 0 1 .43-1.404l.157-.074a1.75 1.75 0 0 0 .99-1.224l.034-.17Zm2.16 7.696a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" clip-rule="evenodd" />
@@ -348,6 +341,8 @@
                         </a>
                     </div>
                 </section>
+                @else
+                    {{-- Fallback for other roles (should not normally be reached) --}}
                 @endif
             </nav>
 
@@ -397,6 +392,11 @@
                                 <div class="flex justify-between"><span class="text-slate-400">Reportes</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Alt+R</kbd></div>
                                 <div class="flex justify-between"><span class="text-slate-400">Perfil</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Alt+P</kbd></div>
                                 <div class="flex justify-between"><span class="text-slate-400">Calendario</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Alt+C</kbd></div>
+                                @if($isAdmin)
+                                <div class="border-t border-slate-700 my-1.5"></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Staff Management</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Alt+U</kbd></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Configuración</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Alt+O</kbd></div>
+                                @endif
                                 <div class="flex justify-between"><span class="text-slate-400">Cerrar modal</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Esc</kbd></div>
                             </div>
                         </div>
@@ -485,6 +485,7 @@ document.addEventListener('keydown', function(e) {
 
     var isStaff = {{ $isStaff ? 'true' : 'false' }};
     var isManager = {{ $isManager ? 'true' : 'false' }};
+    var isAdmin = {{ $isAdmin ? 'true' : 'false' }};
 
     // Alt + D = Dashboard
     if (e.altKey && e.key === 'd') {
@@ -493,6 +494,8 @@ document.addEventListener('keydown', function(e) {
             window.location.href = @json(route('business.staff.dashboard'));
         } else if (isManager) {
             window.location.href = @json(route('business.manager.dashboard'));
+        } else if (isAdmin) {
+            window.location.href = @json(route('business.admin.dashboard'));
         } else {
             window.location.href = @json(route('business.dashboard'));
         }
@@ -505,6 +508,22 @@ document.addEventListener('keydown', function(e) {
             window.location.href = @json(route('business.staff.appointments'));
         } else {
             window.location.href = @json(route('business.appointments.index'));
+        }
+    }
+
+    // Alt + U = Staff Management
+    if (e.altKey && e.key === 'u') {
+        e.preventDefault();
+        if (isAdmin) {
+            window.location.href = @json(route('business.admin.staff'));
+        }
+    }
+
+    // Alt + O = Settings
+    if (e.altKey && e.key === 'o') {
+        e.preventDefault();
+        if (isAdmin) {
+            window.location.href = @json(route('business.admin.settings'));
         }
     }
 
