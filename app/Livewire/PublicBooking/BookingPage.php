@@ -55,15 +55,16 @@ class BookingPage extends Component
     public function mount($businessSlug)
     {
         $this->businessSlug = $businessSlug;
-        $this->business = Business::where('estado', 'approved')
-            ->with('locations')
+        $this->business = Business::where('slug', $businessSlug)
+            ->where('estado', 'approved')
+            ->with(['locations' => fn($q) => $q->where('activo', true)])
             ->firstOrFail();
-        
+
         $this->services = Service::where('business_id', $this->business->id)
             ->where('activo', true)
             ->orderBy('nombre')
             ->get();
-        
+
         $this->locations = BusinessLocation::where('business_id', $this->business->id)
             ->where('activo', true)
             ->orderBy('nombre')
