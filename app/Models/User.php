@@ -70,7 +70,44 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'notification_preferences' => 'array',
         ];
+    }
+
+    /**
+     * Default preferences when user has none set.
+     */
+    public const DEFAULT_NOTIFICATION_PREFERENCES = [
+        'email_confirmacion' => true,
+        'email_recordatorio_24h' => true,
+        'email_recordatorio_1h' => true,
+        'email_cancelacion' => true,
+        'email_reprogramacion' => true,
+        'web_push' => false,
+    ];
+
+    /**
+     * Obtener preferencias con defaults aplicados.
+     */
+    public function notificationPreferences(): array
+    {
+        return array_merge(self::DEFAULT_NOTIFICATION_PREFERENCES, $this->notification_preferences ?? []);
+    }
+
+    /**
+     * Verifica si el usuario acepta un tipo de notificaci\u00f3n.
+     */
+    public function acceptsNotification(string $type): bool
+    {
+        return (bool) ($this->notificationPreferences()[$type] ?? false);
+    }
+
+    /**
+     * Notificaciones del usuario (bandeja).
+     */
+    public function notificationLogs()
+    {
+        return $this->hasMany(NotificationLog::class);
     }
 
     /**

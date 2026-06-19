@@ -59,6 +59,8 @@ class Business extends Model
      */
     protected $casts = [
         'meta' => 'array',
+        'calificacion_promedio' => 'decimal:1',
+        'total_resenas' => 'integer',
     ];
 
     /**
@@ -133,5 +135,50 @@ class Business extends Model
     public function scopePending($query)
     {
         return $query->where('estado', 'pending');
+    }
+
+    /**
+     * Buscar negocio aprobado por slug.
+     */
+    public function scopeApprovedBySlug($query, string $slug)
+    {
+        return $query->where('slug', $slug)->where('estado', 'approved');
+    }
+
+    /**
+     * Categorías legibles para mostrar al usuario.
+     */
+    public function getCategoriaLabelAttribute(): string
+    {
+        $labels = [
+            'peluqueria' => 'Peluquería',
+            'clinica' => 'Clínica',
+            'taller_mecanico' => 'Taller Mecánico',
+            'spa' => 'Spa',
+            'consultorio' => 'Consultorio',
+            'gimnasio' => 'Gimnasio',
+            'restaurante' => 'Restaurante',
+            'estetica' => 'Estética',
+            'veterinaria' => 'Veterinaria',
+            'dental' => 'Dental',
+        ];
+
+        return $labels[$this->categoria] ?? ucfirst($this->categoria);
+    }
+
+    /**
+     * URL pública del negocio.
+     */
+    public function getPublicUrlAttribute(): string
+    {
+        return url('/n/' . $this->slug);
+    }
+
+    /**
+     * URL pública de reservar.
+     */
+    public function getBookingUrlAttribute(): string
+    {
+        return url('/booking/' . $this->slug);
     }
 }

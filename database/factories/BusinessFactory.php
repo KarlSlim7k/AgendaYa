@@ -35,13 +35,17 @@ class BusinessFactory extends Factory
 
         return [
             'nombre' => $nombre,
+            'slug' => \Illuminate\Support\Str::slug($nombre) . '-' . fake()->unique()->numerify('####'),
             'razon_social' => $nombre . ' S.A. de C.V.',
             'rfc' => strtoupper(fake()->bothify('???######???')), // RFC de 13 caracteres
             'telefono' => '+52' . fake()->numerify('##########'),
             'email' => strtolower(str_replace(' ', '', $nombre)) . '@' . fake()->freeEmailDomain(),
+            'sitio_web' => fake()->optional(0.5)->url(),
             'categoria' => $categoria,
             'descripcion' => fake()->optional(0.7)->sentence(12),
             'logo_url' => fake()->optional(0.4)->imageUrl(300, 300, 'business'),
+            'calificacion_promedio' => fake()->optional(0.6)->randomFloat(1, 3.5, 5.0),
+            'total_resenas' => fake()->numberBetween(0, 250),
             'estado' => fake()->randomElement(['pending', 'approved', 'suspended', 'inactive']),
             'meta' => [
                 'horario_general' => '09:00-18:00',
