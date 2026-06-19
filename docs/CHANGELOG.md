@@ -7,6 +7,49 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 
 ---
 
+## [NEGOCIO_ADMIN — Administrador del Negocio] - 2026-06-19
+
+> Módulo completo del rol NEGOCIO_ADMIN (tenant admin). Panel de administración con gestión multi-sucursal de staff/roles, dashboard business-wide, configuración del negocio (reglas de reserva, cancelaciones, marca).
+
+### ✨ Agregado
+
+#### Backend (4 Livewire components nuevos + Service extendido)
+- **`Admin/AdminDashboard`** — KPIs business-wide (citas, ingresos, ocupación, clientes), tendencias, top servicios, rendimiento empleados (agregado multi-location), citas de hoy, resumen por sucursal, period selector
+- **`Admin/AdminStaffList`** — Lista multi-sucursal con search por nombre/email, role dropdown inline (STAFF/FINAL/MANAGER), remove con confirm, location badge
+- **`Admin/AdminStaffCreate`** — Form con ubicación y role selector, validación complete, redirect a staff list
+- **`Admin/AdminBusinessSettings`** — 3 tabs: Booking Rules, Cancellation Policies, Branding, preview de colores en vivo, persistencia en `businesses.meta` JSON
+- **`StaffManagementService`** — Nuevos métodos `getAvailableRolesForAdmin()`, params `$roleName`, `$isAdmin` en métodos existentes
+
+#### Frontend (4 vistas nuevas)
+- `livewire/admin/admin-dashboard.blade.php` — Dashboard con KPIs, charts, lista citas del día
+- `livewire/admin/admin-staff-list.blade.php` — Staff list con tabla responsive, role dropdown, remove
+- `livewire/admin/admin-staff-create.blade.php` — Formulario con selectores de ubicación y rol
+- `livewire/admin/admin-business-settings.blade.php` — Settings con selectores, sliders, toggles, color pickers
+
+#### Rutas (4 nuevas, bajo `business.admin.*`)
+- `GET /business/admin/dashboard` → AdminDashboard
+- `GET /business/admin/staff` → AdminStaffList
+- `GET /business/admin/staff/create` → AdminStaffCreate
+- `GET /business/admin/settings` → AdminBusinessSettings
+
+#### Sidebar + Layout
+- Nueva sección "Administración" para NEGOCIO_ADMIN con Dashboard, Staff Management, Configuración
+- Mantiene secciones Principal (Panel General, Citas, Clientes, Servicios, Empleados) y Gestión
+- Breadcrumbs para 4 rutas admin
+- Atajos teclado: Alt+U (Staff Management), Alt+O (Configuración)
+- Ayuda visual de shortcuts actualizada para admin
+
+#### Tests (24 nuevos)
+- `Admin/RBACAdminTest` (7 tests) — acceso admin, 403 para STAFF/MANAGER/FINAL, auth required
+- `Admin/AdminStaffManagementTest` (9 tests) — roles disponibles, create staff/manager, cross-location, update role, remove, self-removal, reuse existing user
+- `Admin/AdminDashboardTest` (5 tests) — view, KPIs, today appointments, RBAC
+- `Admin/AdminBusinessSettingsTest` (5 tests) — view, tabs, RBAC, persist meta, defaults
+
+### Suite completa
+- **430 tests** pasando (406 → +24), **17 fallos pre-existentes**, 0 regresiones.
+
+---
+
 ## [NEGOCIO_STAFF — Staff/Empleado] - 2026-06-19
 
 > Módulo completo del rol NEGOCIO_STAFF (empleado del negocio). Dashboard personal con KPIs, toggle de disponibilidad, mis citas con acciones inline, perfil con estadísticas y servicios asignados.
