@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
 class AppointmentService
 {
     public function __construct(
-        private AvailabilityService $availabilityService
+        private AvailabilityService $availabilityService,
+        private NotificationService $notificationService
     ) {}
 
     /**
@@ -85,9 +86,9 @@ class AppointmentService
             // Invalidar caché de disponibilidad
             $this->invalidateAvailabilityCache($data['business_id'], $data['service_id'], $fechaHoraInicio);
 
-            // Enviar notificación de confirmación
+            // Enviar notificación de confirmación (vía NotificationService)
             $appointment->load(['user', 'service', 'employee', 'business']);
-            $appointment->user->notify(new AppointmentConfirmed($appointment));
+            $this->notificationService->sendConfirmation($appointment);
 
             return $appointment;
         });
@@ -147,7 +148,7 @@ class AppointmentService
 
         // Enviar notificación de cancelación
         $appointment->load(['user', 'service', 'employee', 'business']);
-        $appointment->user->notify(new AppointmentCancelled($appointment, $motivo));
+        $this->notificationService->sendCancellation($appointment, $motivo);
 
         return $result;
     }

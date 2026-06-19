@@ -29,10 +29,11 @@ class AppointmentReminder extends Notification implements ShouldQueue
     public function toMail($notifiable)
     {
         $appointment = $this->appointment->load(['service', 'employee', 'business']);
-        
+        $nombre = $notifiable->nombre ?? $notifiable->name ?? 'cliente';
+
         return (new MailMessage)
             ->subject('Recordatorio de Cita - ' . $appointment->business->nombre)
-            ->greeting('¡Hola ' . $notifiable->name . '!')
+            ->greeting('¡Hola ' . $nombre . '!')
             ->line('Te recordamos que tienes una cita próxima.')
             ->line('**Detalles de tu cita:**')
             ->line('**Servicio:** ' . $appointment->service->nombre)

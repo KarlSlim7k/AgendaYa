@@ -44,7 +44,7 @@ class AppointmentCancelled extends Notification implements ShouldQueue
         }
         
         return $mail->line('Si deseas reprogramar, puedes hacer una nueva reserva en cualquier momento.')
-            ->action('Reservar nueva cita', url('/appointments/create'))
+            ->action('Reservar nueva cita', url('/'))
             ->salutation('Saludos, ' . $appointment->business->nombre);
     }
 }
