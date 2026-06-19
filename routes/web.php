@@ -22,6 +22,9 @@ use App\Livewire\Manager\ManagerLocationDetail;
 use App\Livewire\Manager\ManagerStaffList;
 use App\Livewire\Manager\ManagerStaffCreate;
 use App\Livewire\Manager\ManagerReports;
+use App\Livewire\Staff\StaffDashboard;
+use App\Livewire\Staff\StaffAppointments;
+use App\Livewire\Staff\StaffProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -115,6 +118,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             return redirect()->route('business.manager.dashboard');
         }
 
+        if ($userRole === 'NEGOCIO_STAFF') {
+            return redirect()->route('business.staff.dashboard');
+        }
+
         return redirect()->route('business.dashboard');
     })->name('dashboard');
 
@@ -140,6 +147,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/holidays', HolidaysList::class)->name('holidays.index');
             Route::get('/locations', LocationsList::class)->name('locations.index');
             Route::get('/reports', AppointmentsReport::class)->name('reports.index');
+
+            // Rutas de NEGOCIO_STAFF (panel personal)
+            Route::prefix('staff')
+                ->name('staff.')
+                ->middleware(['auth', 'role:NEGOCIO_STAFF'])
+                ->group(function () {
+                    Route::get('/dashboard', StaffDashboard::class)->name('dashboard');
+                    Route::get('/appointments', StaffAppointments::class)->name('appointments');
+                    Route::get('/profile', StaffProfile::class)->name('profile');
+                });
         });
 
     // Rutas de NEGOCIO_MANAGER (panel de sucursal)

@@ -28,7 +28,8 @@
     $locationName = $businessUser?->currentLocation?->nombre ?? null;
 
     $isManagerRoute = request()->routeIs('business.manager.*');
-    $currentSection = $isManagerRoute ? 'manager' : (request()->routeIs('business.dashboard') ? 'dashboard' : (request()->routeIs('business.appointments.*') ? 'appointments' : (request()->routeIs('business.services.*') ? 'services' : (request()->routeIs('business.employees.*') ? 'employees' : (request()->routeIs('business.schedules.*') ? 'schedules' : (request()->routeIs('business.reports.*') ? 'reports' : (request()->routeIs('business.profile') ? 'profile' : (request()->routeIs('business.clients.*') ? 'clients' : (request()->routeIs('business.locations.*') ? 'locations' : (request()->routeIs('business.holidays.*') ? 'holidays' : 'dashboard'))))))))));
+    $isStaffRoute = request()->routeIs('business.staff.*');
+    $currentSection = $isManagerRoute ? 'manager' : ($isStaffRoute ? 'staff' : (request()->routeIs('business.dashboard') ? 'dashboard' : (request()->routeIs('business.appointments.*') ? 'appointments' : (request()->routeIs('business.services.*') ? 'services' : (request()->routeIs('business.employees.*') ? 'employees' : (request()->routeIs('business.schedules.*') ? 'schedules' : (request()->routeIs('business.reports.*') ? 'reports' : (request()->routeIs('business.profile') ? 'profile' : (request()->routeIs('business.clients.*') ? 'clients' : (request()->routeIs('business.locations.*') ? 'locations' : (request()->routeIs('business.holidays.*') ? 'holidays' : 'dashboard')))))))))));
     $managerSection = request()->routeIs('business.manager.reports') ? 'manager_reports' : (request()->routeIs('business.manager.dashboard') ? 'manager_dashboard' : (request()->routeIs('business.manager.location') ? 'manager_location' : (request()->routeIs('business.manager.staff') ? 'manager_staff' : '')));
 
     $dashboardRoute = $isManager ? route('business.manager.dashboard') : route('business.dashboard');
@@ -57,6 +58,20 @@
             $breadcrumbs = [
                 ['label' => 'Dashboard', 'url' => route('business.manager.dashboard')],
                 ['label' => 'Reportes', 'url' => null],
+            ];
+        }
+    } elseif ($isStaffRoute) {
+        if (request()->routeIs('business.staff.dashboard')) {
+            $breadcrumbs = [['label' => 'Dashboard', 'url' => null]];
+        } elseif (request()->routeIs('business.staff.appointments')) {
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('business.staff.dashboard')],
+                ['label' => 'Mis Citas', 'url' => null],
+            ];
+        } elseif (request()->routeIs('business.staff.profile')) {
+            $breadcrumbs = [
+                ['label' => 'Dashboard', 'url' => route('business.staff.dashboard')],
+                ['label' => 'Mi Perfil', 'url' => null],
             ];
         }
     } elseif (request()->routeIs('business.dashboard')) {
@@ -205,19 +220,36 @@
                     </section>
                 @elseif($isStaff)
                     <section>
-                        <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Principal</p>
+                        <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Personal</p>
                         <div class="mt-2 space-y-0.5">
-                            <a href="{{ route('business.dashboard') }}" class="{{ $currentSection === 'dashboard' ? $activeLinkClass : $baseLinkClass }}">
+                            <a href="{{ route('business.staff.dashboard') }}" class="{{ request()->routeIs('business.staff.dashboard') ? $activeLinkClass : $baseLinkClass }}">
                                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0v5.5h-5.5a.75.75 0 0 0 0 1.5h5.5v5.5a.75.75 0 0 0 1.5 0v-5.5h5.5a.75.75 0 0 0 0-1.5h-5.5v-5.5Z" /></svg>
                                 <span>Dashboard</span>
                             </a>
-                            <a href="{{ route('business.appointments.index') }}" class="{{ $currentSection === 'appointments' ? $activeLinkClass : $baseLinkClass }}">
+                            <a href="{{ route('business.staff.appointments') }}" class="{{ request()->routeIs('business.staff.appointments') ? $activeLinkClass : $baseLinkClass }}">
                                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.75A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18h-11.5A2.25 2.25 0 0 1 2 15.75v-9.5A2.25 2.25 0 0 1 4.25 4H5V2.75A.75.75 0 0 1 5.75 2Z" /></svg>
                                 <span>Mis Citas</span>
+                            </a>
+                            <a href="{{ route('business.staff.profile') }}" class="{{ request()->routeIs('business.staff.profile') ? $activeLinkClass : $baseLinkClass }}">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 14a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z" clip-rule="evenodd" /></svg>
+                                <span>Mi Perfil</span>
                             </a>
                             <a href="{{ route('business.clients.index') }}" class="{{ $currentSection === 'clients' ? $activeLinkClass : $baseLinkClass }}">
                                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M7 8a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM14.5 9.5a1.25 1.25 0 1 1 2.5 0 1.25 1.25 0 0 1-2.5 0ZM10.95 15.5a4.496 4.496 0 0 0-2.243-.934A3.5 3.5 0 0 1 3.5 11H2a5 5 0 0 0 3 4.583V17a1 1 0 1 0 2 0v-1.5a1 1 0 0 0-1-1h-1a4.496 4.496 0 0 0 2.243.934A4.503 4.503 0 0 1 10.95 15.5Zm2.05.5a4.503 4.503 0 0 0-3.543 0A3.5 3.5 0 0 1 13 17v1a1 1 0 1 0 2 0v-1.5a1 1 0 0 0-1-1h-1Z" /></svg>
                                 <span>Clientes</span>
+                            </a>
+                        </div>
+                    </section>
+                    <section>
+                        <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">Acceso Rápido</p>
+                        <div class="mt-2 space-y-0.5">
+                            <a href="{{ route('business.appointments.calendar') }}" class="{{ request()->routeIs('business.appointments.calendar') ? $activeLinkClass : $baseLinkClass }}">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.75A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18h-9.5A2.25 2.25 0 0 1 4 15.75v-9.5A2.25 2.25 0 0 1 6.25 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1.75 4.25v9.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-9.5a.75.75 0 0 0-.75-.75h-9.5a.75.75 0 0 0-.75.75Z" clip-rule="evenodd" /></svg>
+                                <span>Calendario</span>
+                            </a>
+                            <a href="{{ route('business.schedules.index') }}" class="{{ request()->routeIs('business.schedules.index') ? $activeLinkClass : $baseLinkClass }}">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.75 2a.75.75 0 0 1 .75.75V4h7V2.75a.75.75 0 0 1 1.5 0V4h.75A2.25 2.25 0 0 1 18 6.25v9.5A2.25 2.25 0 0 1 15.75 18h-9.5A2.25 2.25 0 0 1 4 15.75v-9.5A2.25 2.25 0 0 1 6.25 4H5V2.75A.75.75 0 0 1 5.75 2Zm-1.75 4.25v9.5c0 .414.336.75.75.75h9.5a.75.75 0 0 0 .75-.75v-9.5a.75.75 0 0 0-.75-.75h-9.5a.75.75 0 0 0-.75.75Z" clip-rule="evenodd" /></svg>
+                                <span>Horarios</span>
                             </a>
                         </div>
                     </section>
@@ -447,79 +479,87 @@
 {{-- Keyboard Shortcuts --}}
 <script>
 document.addEventListener('keydown', function(e) {
-    // Only if not in input/textarea
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
         return;
     }
 
+    var isStaff = {{ $isStaff ? 'true' : 'false' }};
+    var isManager = {{ $isManager ? 'true' : 'false' }};
+
     // Alt + D = Dashboard
     if (e.altKey && e.key === 'd') {
         e.preventDefault();
-        window.location.href = @json(route('business.dashboard'));
+        if (isStaff) {
+            window.location.href = @json(route('business.staff.dashboard'));
+        } else if (isManager) {
+            window.location.href = @json(route('business.manager.dashboard'));
+        } else {
+            window.location.href = @json(route('business.dashboard'));
+        }
     }
-    
+
     // Alt + A = Appointments
     if (e.altKey && e.key === 'a') {
         e.preventDefault();
-        window.location.href = @json(route('business.appointments.index'));
+        if (isStaff) {
+            window.location.href = @json(route('business.staff.appointments'));
+        } else {
+            window.location.href = @json(route('business.appointments.index'));
+        }
     }
-    
+
+    // Alt + P = Profile
+    if (e.altKey && e.key === 'p') {
+        e.preventDefault();
+        if (isStaff) {
+            window.location.href = @json(route('business.staff.profile'));
+        } else {
+            window.location.href = @json(route('business.profile'));
+        }
+    }
+
     // Alt + S = Services
     if (e.altKey && e.key === 's') {
         e.preventDefault();
         window.location.href = @json(route('business.services.index'));
     }
-    
+
     // Alt + E = Employees
     if (e.altKey && e.key === 'e') {
         e.preventDefault();
         window.location.href = @json(route('business.employees.index'));
     }
-    
-    // Alt + H = Schedules (Horarios)
+
+    // Alt + H = Schedules
     if (e.altKey && e.key === 'h') {
         e.preventDefault();
         window.location.href = @json(route('business.schedules.index'));
     }
-    
+
     // Alt + R = Reports
     if (e.altKey && e.key === 'r') {
         e.preventDefault();
         @if($isManager)
         window.location.href = @json(route('business.manager.reports'));
+        @elseif($isStaff)
+        // Staff has no reports, go to appointments
+        window.location.href = @json(route('business.staff.appointments'));
         @else
         window.location.href = @json(route('business.reports.index'));
         @endif
     }
-    
-    // Alt + P = Profile
-    if (e.altKey && e.key === 'p') {
-        e.preventDefault();
-        window.location.href = @json(route('business.profile'));
-    }
-    
+
     // Alt + C = Calendar
     if (e.altKey && e.key === 'c') {
         e.preventDefault();
         window.location.href = @json(route('business.appointments.calendar'));
     }
-    
-    // Alt + N = New (contextual)
-    if (e.altKey && e.key === 'n') {
-        e.preventDefault();
-        // Try to find "Nuevo" button on current page
-        const newButton = document.querySelector('a[href*="create"], button:contains("Nuevo")');
-        if (newButton) {
-            newButton.click();
-        }
-    }
-    
-    // Escape = Go back
+
+    // Escape
     if (e.key === 'Escape') {
-        // Close any open modals first
-        const modalCloseButtons = document.querySelectorAll('[wire\\:click="closeDetailModal"], [wire\\:click="closeModal"]');
-        if (modalCloseButtons.length > 0) {
-            modalCloseButtons[0].click();
+        var closeBtns = document.querySelectorAll('[wire\\:click="closeDetailModal"], [wire\\:click="closeModal"], [wire\\:click="closeDetail"]');
+        if (closeBtns.length > 0) {
+            closeBtns[0].click();
         } else {
             history.back();
         }
