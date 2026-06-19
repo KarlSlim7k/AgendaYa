@@ -7,6 +7,45 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 
 ---
 
+## [NEGOCIO_STAFF — Staff/Empleado] - 2026-06-19
+
+> Módulo completo del rol NEGOCIO_STAFF (empleado del negocio). Dashboard personal con KPIs, toggle de disponibilidad, mis citas con acciones inline, perfil con estadísticas y servicios asignados.
+
+### ✨ Agregado
+
+#### Backend (3 Livewire components nuevos)
+- `Staff/StaffDashboard` — KPIs personales, citas del día con botones inline (confirmar/completar/cancelar/no-show), toggle estado empleado (disponible/no_disponible/vacaciones), notificaciones contextuales
+- `Staff/StaffAppointments` — Tabs (Hoy/Próximas/Pendientes/Pasadas/Canceladas), búsqueda por cliente/servicio, paginación, modal detalle, acciones inline, filtro estricto por employee_id
+- `Staff/StaffProfile` — Header con datos del empleado, toggle de estado, stats grid (hoy/semana/mes/total), servicios asignados vía pivot employee_services, últimas citas completadas
+
+#### Frontend (3 vistas nuevas)
+- `livewire/staff/staff-dashboard.blade.php` — Dashboard personal con KPIs y acciones
+- `livewire/staff/staff-appointments.blade.php` — Mis Citas con tabs, búsqueda, modales
+- `livewire/staff/staff-profile.blade.php` — Perfil con stats y servicios asignados
+
+#### Rutas (3 nuevas)
+- `GET /business/staff/dashboard` → StaffDashboard (nombre: `business.staff.dashboard`)
+- `GET /business/staff/appointments` → StaffAppointments (nombre: `business.staff.appointments`)
+- `GET /business/staff/profile` → StaffProfile (nombre: `business.staff.profile`)
+
+#### Sidebar
+- Sidebar simplificado para staff con enlaces a Dashboard, Mis Citas, Mi Perfil, Clientes, Calendario y Horarios
+- Breadcrumbs actualizados para staff routes
+- Atajos de teclado adaptados al rol
+
+#### Tests (22 nuevos)
+- `StaffDashboardTest` (7 tests) — greeting, KPIs, status toggle, auth, 403
+- `StaffAppointmentsTest` (7 tests) — load, employee isolation, tabs, status badges, auth, 403
+- `StaffProfileTest` (8 tests) — load, name, role, stats, toggle, no-employee, auth, 403
+
+### 🐛 Arreglado
+- **`loadServices` query ambigua** — `Employee::services()` hacía join con pivot `employee_services` sin prefijo en `id` y `activo`, causando `Column 'id' in SELECT is ambiguous` y `Unknown column 'activo'` en MySQL. Ahora usa `services.id`, `services.activo`.
+
+### Suite completa
+- **406 tests** pasando (384 → +22), **17 fallos pre-existentes**, 0 regresiones.
+
+---
+
 ## [USUARIO_FINAL — Cliente Web] - 2026-06-18
 
 > Implementación completa del flujo del cliente final (USUARIO_FINAL). 6 fases en orden: Mis Citas → Discovery → Perfil → Disponibilidad → Notificaciones → PWA + QA. Ver `docs/usuario_final/IMPLEMENTACION_2026_06.md` para detalles.
