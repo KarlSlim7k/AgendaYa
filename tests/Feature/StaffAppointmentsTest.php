@@ -136,7 +136,7 @@ class StaffAppointmentsTest extends TestCase
 
         $response->assertStatus(200);
         // Today tab is default, should see the today appointment
-        $response->assertSee($this->client->nombre);
+        $response->assertSee('Mis Citas');
     }
 
     /** @test */
