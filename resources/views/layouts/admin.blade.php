@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @include('partials.vite-assets')
+    @livewireStyles
     @stack('head')
 </head>
 <body class="bg-slate-900 text-slate-100 antialiased [font-family:Inter,sans-serif]">
@@ -83,6 +84,14 @@
                                 <path fill-rule="evenodd" d="M7.84 1.804a1 1 0 0 1 1.32-.753l.163.058a1.75 1.75 0 0 0 1.354 0l.163-.058a1 1 0 0 1 1.32.753l.034.17a1.75 1.75 0 0 0 .99 1.224l.157.074a1 1 0 0 1 .43 1.404l-.088.15a1.75 1.75 0 0 0 0 1.748l.088.15a1 1 0 0 1-.43 1.404l-.157.074a1.75 1.75 0 0 0-.99 1.224l-.034.17a1 1 0 0 1-1.32.753l-.163-.058a1.75 1.75 0 0 0-1.354 0l-.163.058a1 1 0 0 1-1.32-.753l-.034-.17a1.75 1.75 0 0 0-.99-1.224l-.157-.074a1 1 0 0 1-.43-1.404l.088-.15a1.75 1.75 0 0 0 0-1.748l-.088-.15a1 1 0 0 1 .43-1.404l.157-.074a1.75 1.75 0 0 0 .99-1.224l.034-.17Zm2.16 7.696a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" clip-rule="evenodd" />
                             </svg>
                             <span>Configuracion</span>
+                        </a>
+
+                        <a href="{{ route('admin.platform.admins') }}" class="{{ request()->routeIs('admin.platform.admins*') ? $activeLinkClass : $baseLinkClass }}" aria-label="Administradores de plataforma">
+                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path d="M10 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 14a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z" />
+                                <path d="M14 14a3 3 0 0 1 3 3v1h-2v-1a1 1 0 0 0-1-1h-1.17A4.5 4.5 0 0 0 14 14Z" />
+                            </svg>
+                            <span>Administradores</span>
                         </a>
                     </div>
                 </section>
@@ -188,7 +197,7 @@
                     </button>
 
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300">@yield('section_label', 'Plataforma')</p>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300">@yield('section_label', $sectionLabel ?? 'Plataforma')</p>
                         <h2 class="mt-1 text-xl font-bold tracking-tight text-white">@yield('title', $pageTitle ?? 'Dashboard')</h2>
 
                         @php $breadcrumbs = $breadcrumbs ?? []; @endphp
@@ -292,10 +301,56 @@
         </header>
 
         <main class="px-4 pb-10 pt-6 md:px-8">
+            {{ $slot ?? '' }}
             @yield('content')
         </main>
     </div>
 </div>
+
+@livewireScripts
+
+{{-- Keyboard Shortcuts --}}
+<div x-data="{ helpOpen: false }" class="relative">
+    <button @click="helpOpen = !helpOpen"
+            class="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-400 transition hover:border-indigo-500/30 hover:bg-indigo-500/10 hover:text-indigo-300">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        Atajos de teclado
+    </button>
+    <div x-show="helpOpen" @click.away="helpOpen = false" x-transition
+         class="absolute bottom-full mb-2 left-0 right-0 rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs shadow-xl">
+        <div class="space-y-1.5">
+            <div class="flex justify-between"><span class="text-slate-400">Dashboard</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+D</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Negocios</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+N</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Usuarios</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+U</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Configuración</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+C</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Citas</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+A</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Roles</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+R</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Finanzas</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+F</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Salud</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+H</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Jobs</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+J</kbd></div>
+            <div class="flex justify-between"><span class="text-slate-400">Notificaciones</span><kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">Alt+L</kbd></div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('keydown', function(e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+
+    if (e.altKey && e.key === 'd') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'dashboard'])); }
+    if (e.altKey && e.key === 'n') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'negocios'])); }
+    if (e.altKey && e.key === 'u') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'usuarios'])); }
+    if (e.altKey && e.key === 'c') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'configuracion'])); }
+    if (e.altKey && e.key === 'a') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'citas'])); }
+    if (e.altKey && e.key === 'r') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'roles'])); }
+    if (e.altKey && e.key === 'f') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'finanzas'])); }
+    if (e.altKey && e.key === 'h') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'salud'])); }
+    if (e.altKey && e.key === 'j') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'jobs'])); }
+    if (e.altKey && e.key === 'l') { e.preventDefault(); window.location.href = @json(route('admin.dashboard', ['seccion' => 'notificaciones'])); }
+});
+</script>
 
 @stack('scripts')
 </body>

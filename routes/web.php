@@ -29,6 +29,9 @@ use App\Livewire\Admin\AdminDashboard;
 use App\Livewire\Admin\AdminStaffList;
 use App\Livewire\Admin\AdminStaffCreate;
 use App\Livewire\Admin\AdminBusinessSettings;
+use App\Livewire\Platform\PlatformSettings;
+use App\Livewire\Platform\PlatformAdminList;
+use App\Livewire\Platform\PlatformAdminCreate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -220,6 +223,15 @@ Route::prefix('admin')
         Route::delete('/role-assignments/{id}', [DashboardController::class, 'destroyRoleAssignment'])
             ->whereNumber('id')
             ->name('role-assignments.destroy');
+
+        // Plataforma (Livewire components)
+        Route::prefix('platform')
+            ->name('platform.')
+            ->group(function () {
+                Route::get('/settings', PlatformSettings::class)->name('settings');
+                Route::get('/admins', PlatformAdminList::class)->name('admins');
+                Route::get('/admins/create', PlatformAdminCreate::class)->name('admins.create');
+            });
     });
 
 require __DIR__.'/auth.php';
