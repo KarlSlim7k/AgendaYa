@@ -161,3 +161,6 @@ vite.config.ts.timestamp-*
 # Carpetas
 test-results/.phpunit.result.cache
 test-results/
+
+# PHPUnit cache (rebuild cada test run)
+.phpunit.result.cache

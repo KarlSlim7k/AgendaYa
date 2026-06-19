@@ -7,6 +7,71 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 
 ---
 
+## [USUARIO_FINAL — Cliente Web] - 2026-06-18
+
+> Implementación completa del flujo del cliente final (USUARIO_FINAL). 6 fases en orden: Mis Citas → Discovery → Perfil → Disponibilidad → Notificaciones → PWA + QA. Ver `docs/usuario_final/IMPLEMENTACION_2026_06.md` para detalles.
+
+### ✨ Agregado
+
+#### Backend (15 archivos nuevos)
+- `Api/Public/AvailabilityController` — endpoints `businesses`, `summary`, `day` para calendar grid
+- `Api/V1/MyAppointmentsController` — listar, detalle, cancelar, reagendar, export iCal
+- `Api/V1/NotificationController` — bandeja, marcar leída, preferencias, recent
+- `Web/AvailabilityPageController`, `ProfilePageController`, `ManifestController` (PWA)
+- `AppointmentRescheduleService`, `NotificationService`
+- `AppointmentRescheduled` notification
+- `Resources/Public/AppointmentListResource`, `AppointmentDetailResource`, `BusinessListResource`, `BusinessDetailResource`
+- `Requests/Appointment/RescheduleAppointmentRequest`, `Profile/UpdateClientProfileRequest`
+
+#### Migraciones (3)
+- `add_slug_and_discovery_fields_to_businesses_table` — slug único, sitio_web, rating, total_reseñas
+- `add_notification_preferences_to_users_table` — JSON preferences
+- `add_leida_en_to_notification_logs_table` — índice user_id + leida_en
+
+#### Frontend (12 archivos nuevos)
+- `resources/js/availability.js`, `businesses.js`, `my-appointments.js`, `notifications.js`, `profile.js`, `pwa.js`
+- `resources/views/businesses/{index,show}.blade.php` — discovery con SEO
+- `resources/views/availability/index.blade.php` — calendar grid mensual
+- `resources/views/my-appointments/index.blade.php` — bandeja cliente
+- `resources/views/profile/client.blade.php` — perfil dedicado + validación +52
+- `resources/views/notifications/index.blade.php` — preferencias + filtros
+- `resources/views/layouts/partials/notification-bell.blade.php` — campana con polling 30s
+- `resources/views/layouts/partials/pwa-meta.blade.php` + `errors/offline.blade.php`
+- `public/icons/icon-192.png`, `public/icons/icon-512.png` — PWA icons
+
+#### Rutas (35 nuevas)
+- 11 web: `/negocios`, `/n/{slug}`, `/disponibilidad`, `/mis-citas`, `/mi-cuenta`, `/notificaciones`, `/manifest.json`, `/sw.js`, `/offline`, `/icons/*`
+- 21 API: `/api/v1/businesses/*`, `/api/v1/public/availability/*`, `/api/v1/my/appointments/*`, `/api/v1/my/notifications/*`
+
+#### Tests (100 nuevos)
+- `MyAppointmentsApiTest` (15) — auth, list, detail, cancel, reschedule, export iCal
+- `PublicBusinessDiscoveryTest` (14) — filtros, sort, paginación, autorización
+- `ClientProfileTest` (15) — update, validación +52, cambio password, soft delete
+- `AvailabilityPageTest` (13) — calendar grid, summary, day, validaciones
+- `UserNotificationsTest` (16) — bandeja, unread count, preferencias, log
+- `AppointmentRescheduleTest` (9) — reagendar, validaciones, anti-doble-booking
+- `PwaRoutesTest` (10) — manifest, SW, icons, headers
+- `EndToEndUserFlowTest` (8) — flujo completo discovery → booking → lifecycle → export
+
+### 🐛 Arreglado
+
+- **Bug emails**: `notifiable->name` no existe en `User` (campo es `nombre`). Saludos quedaban vacíos. Ahora usa `nombre ?? name ?? 'cliente'`.
+- **Bug BookingPage**: ignoraba `$businessSlug` de la URL, usaba primer business aprobado. Ahora respeta slug.
+- **Bug links**: emails apuntaban a `/appointments` (inexistente). Ahora `/mis-citas`.
+- **Bug retro-compatibilidad Resources**: agregados aliases (`estado`, `total_services`, `total_employees`, `locations`) para no romper `BusinessSearchTest` pre-existente.
+
+### 🚀 Performance & DX
+
+- **iCal RFC 5545** válido con escape correcto de caracteres especiales y límite 75 chars por línea
+- **Reagendar atómico** con `lockForUpdate()` en transacción para evitar race conditions
+- **NotificationService** centralizado con respeto a `notification_preferences` del usuario antes de enviar
+- **Service Worker** con estrategia mixta: network-first para API/navegación, cache-first para assets
+- **PWA shortcuts** (Mis citas / Negocios / Mi cuenta) para acceso rápido desde home screen
+- **SEO local**: Schema.org JSON-LD con tipo `LocalBusiness` para Google My Business
+- **Lighthouse CI** configurado con assertions para Performance, Accessibility, Best Practices, SEO y PWA
+
+---
+
 ## [Manager — Gerente de Sucursal] - 2026-05-24
 
 > Nota: estas entradas se reconstruyeron desde `git log` porque el changelog no se actualizó entre Sprint 3 y esta fecha. Mantén este archivo al día con cada feature significativa — ver `CLAUDE.md`.
