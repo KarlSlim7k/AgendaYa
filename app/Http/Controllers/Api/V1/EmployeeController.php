@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EmployeeController extends Controller
 {
@@ -122,5 +123,39 @@ class EmployeeController extends Controller
         return response()->json([
             'message' => 'Empleado eliminado exitosamente'
         ], 200);
+    }
+
+    public function exportEmployees(Request $request): StreamedResponse
+    {
+        $this->authorize('empleado.read');
+
+        $employees = Employee::query()
+            ->when($request->estado, fn($q) => $q->where('estado', $request->estado))
+            ->when($request->search, fn($q) => $q->where('nombre', 'like', "%{$request->search}%"))
+            ->with('services:id,nombre,precio')
+            ->get();
+
+        $filename = 'export_empleados_' . date('Y-m-d_His') . '.csv';
+
+        return response()->streamDownload(function () use ($employees) {
+            $file = fopen('php://output', 'w');
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            fputcsv($file, ['ID', 'Nombre', 'Email', 'Teléfono', 'Estado', 'Servicios']);
+
+            foreach ($employees as $employee) {
+                $serviceNames = $employee->services->pluck('nombre')->implode(' | ');
+                fputcsv($file, [
+                    $employee->id,
+                    $employee->nombre,
+                    $employee->email ?? '',
+                    $employee->telefono ?? '',
+                    $employee->estado ?? 'active',
+                    $serviceNames,
+                ]);
+            }
+
+            fclose($file);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

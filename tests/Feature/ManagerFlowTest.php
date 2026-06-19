@@ -170,8 +170,9 @@ class ManagerFlowTest extends TestCase
             'fecha_hora_inicio' => Carbon::now()->subDay(),
         ]);
 
-        $response = $this->getJson('/api/v1/business/export/appointments');
+        $response = $this->get('/api/v1/business/export/appointments');
 
-        $this->assertTrue(in_array($response->status(), [200, 404, 500]));
+        $response->assertStatus(200);
+        $response->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
     }
 }

@@ -151,22 +151,18 @@ class LocationReportsController extends Controller
             'service_id' => 'nullable|integer',
             'employee_id' => 'nullable|integer',
             'estado' => 'nullable|in:pending,confirmed,completed,cancelled,no_show',
-            'formato' => 'nullable|in:csv,xlsx',
         ]);
 
         [$fechaInicio, $fechaFin] = $this->parseDates($request);
-        $formato = $request->input('formato', 'csv');
 
-        $method = $formato === 'xlsx' ? 'exportAppointmentsXlsx' : 'exportAppointmentsCsv';
-        $content = $this->reportService->$method(
+        $content = $this->reportService->exportAppointmentsCsv(
             $businessId, $locationId, $fechaInicio, $fechaFin,
             $request->input('service_id'),
             $request->input('employee_id'),
             $request->input('estado')
         );
 
-        $ext = $formato === 'xlsx' ? 'csv' : 'csv';
-        $filename = 'reporte_citas_' . date('Y-m-d_His') . '.' . $ext;
+        $filename = 'reporte_citas_' . date('Y-m-d_His') . '.csv';
 
         return response()->streamDownload(function () use ($content) {
             echo chr(0xEF) . chr(0xBB) . chr(0xBF);
