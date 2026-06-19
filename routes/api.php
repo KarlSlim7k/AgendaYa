@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Public\AvailabilityController as PublicAvailabilityController;
 use App\Http\Controllers\Api\Public\BusinessController;
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
@@ -22,11 +23,21 @@ Route::prefix('v1')->group(function () {
     
     // Búsqueda de negocios (público)
     Route::get('/businesses', [BusinessController::class, 'index']);
+    Route::get('/businesses/filters/categories', [BusinessController::class, 'categories']);
+    Route::get('/businesses/filters/cities', [BusinessController::class, 'cities']);
+    Route::get('/businesses/by-slug/{slug}', [BusinessController::class, 'showBySlug']);
     Route::get('/businesses/{id}', [BusinessController::class, 'show']);
     Route::get('/businesses/{id}/services', [BusinessController::class, 'services']);
     
     // Disponibilidad pública (sin autenticación)
     Route::get('/availability/slots', [AvailabilityController::class, 'slots']);
+
+    // Discovery de disponibilidad (vista standalone /disponibilidad)
+    Route::prefix('public/availability')->group(function () {
+        Route::get('businesses', [PublicAvailabilityController::class, 'businesses']);
+        Route::get('summary', [PublicAvailabilityController::class, 'summary']);
+        Route::get('day', [PublicAvailabilityController::class, 'day']);
+    });
 });
 
 // Rutas protegidas con Sanctum
@@ -41,7 +52,26 @@ Route::middleware('auth:sanctum')->group(function () {
         // Logout
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/user/profile', [AuthController::class, 'profile']);
-        
+
+        // Mis citas (USUARIO_FINAL)
+        Route::prefix('my')->name('api.my.')->group(function () {
+            Route::get('appointments/export.ics', [\App\Http\Controllers\Api\V1\MyAppointmentsController::class, 'exportIcal'])->name('appointments.export.ical');
+            Route::get('appointments', [\App\Http\Controllers\Api\V1\MyAppointmentsController::class, 'index'])->name('appointments.index');
+            Route::get('appointments/{id}', [\App\Http\Controllers\Api\V1\MyAppointmentsController::class, 'show'])->name('appointments.show');
+            Route::patch('appointments/{id}/cancel', [\App\Http\Controllers\Api\V1\MyAppointmentsController::class, 'cancel'])->name('appointments.cancel');
+            Route::patch('appointments/{id}/reschedule', [\App\Http\Controllers\Api\V1\MyAppointmentsController::class, 'reschedule'])->name('appointments.reschedule');
+        });
+
+        // Notificaciones (USUARIO_FINAL)
+        Route::prefix('my/notifications')->name('api.my.notifications.')->group(function () {
+            Route::get('unread-count', [\App\Http\Controllers\Api\V1\NotificationController::class, 'unreadCount'])->name('unread_count');
+            Route::get('recent', [\App\Http\Controllers\Api\V1\NotificationController::class, 'recent'])->name('recent');
+            Route::patch('mark-all-read', [\App\Http\Controllers\Api\V1\NotificationController::class, 'markAllRead'])->name('mark_all_read');
+            Route::patch('{id}/read', [\App\Http\Controllers\Api\V1\NotificationController::class, 'markAsRead'])->name('read');
+            Route::get('preferences', [\App\Http\Controllers\Api\V1\NotificationController::class, 'getPreferences'])->name('preferences');
+            Route::patch('preferences', [\App\Http\Controllers\Api\V1\NotificationController::class, 'updatePreferences'])->name('preferences.update');
+            Route::get('', [\App\Http\Controllers\Api\V1\NotificationController::class, 'index'])->name('index');
+        });
 
         // Citas
         Route::apiResource('appointments', AppointmentController::class)->only(['index', 'store', 'show', 'update'])->names([

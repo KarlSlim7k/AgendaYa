@@ -30,8 +30,72 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// PWA endpoints (servidos desde root para scope correcto)
+Route::get('/manifest.json', [\App\Http\Controllers\Web\ManifestController::class, 'manifest'])
+    ->name('pwa.manifest');
+Route::get('/sw.js', [\App\Http\Controllers\Web\ManifestController::class, 'serviceWorker'])
+    ->name('pwa.sw');
+Route::get('/offline', function () {
+    return response()->view('errors.offline');
+})->name('pwa.offline');
+
+// PWA icons (servidos via ruta para que funcionen en testing)
+// En producci\u00f3n, el servidor web sirve /public/icons/*.png directamente
+Route::get('/icons/{filename}', function (string $filename) {
+    $allowed = ['icon-192.png', 'icon-512.png'];
+    if (! in_array($filename, $allowed, true)) {
+        abort(404);
+    }
+    $path = public_path('icons/' . $filename);
+    if (! file_exists($path)) {
+        abort(404);
+    }
+    return response(file_get_contents($path), 200, ['Content-Type' => 'image/png']);
+})->where('filename', 'icon-(192|512)\.png');
+
 // Public booking route
 Route::get('/booking/{businessSlug}', \App\Livewire\PublicBooking\BookingPage::class)->name('public.booking');
+
+// Mis citas (USUARIO_FINAL) - página web
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/mis-citas', function () {
+        return view('my-appointments.index');
+    })->name('my.appointments');
+
+    Route::get('/mi-cuenta', [\App\Http\Controllers\Web\ProfilePageController::class, 'show'])
+        ->name('client.profile');
+
+    Route::patch('/mi-cuenta', [\App\Http\Controllers\ProfileController::class, 'updateClient'])
+        ->name('client.profile.update');
+
+    Route::delete('/mi-cuenta', [\App\Http\Controllers\ProfileController::class, 'destroy'])
+        ->name('client.profile.destroy');
+});
+
+// Discovery público de negocios (USUARIO_FINAL)
+Route::get('/negocios', function (\Illuminate\Http\Request $request, \App\Http\Controllers\Web\SeoController $seo) {
+    return view('businesses.index', [
+        'seo' => $seo->businessesIndex(),
+    ]);
+})->name('businesses.index');
+
+// Bandeja de notificaciones (USUARIO_FINAL)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/notificaciones', function () {
+        return view('notifications.index');
+    })->name('notifications.index');
+});
+
+Route::get('/n/{slug}', function (string $slug, \App\Http\Controllers\Web\SeoController $seo) {
+    return view('businesses.show', [
+        'slug' => $slug,
+        'seo' => $seo->businessDetail(request(), $slug),
+    ]);
+})->name('businesses.show');
+
+// Disponibilidad standalone (USUARIO_FINAL)
+Route::get('/disponibilidad', [\App\Http\Controllers\Web\AvailabilityPageController::class, 'show'])
+    ->name('availability.index');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard principal - redirige segun rol
