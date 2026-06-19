@@ -9,6 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @include('partials.vite-assets')
     @livewireStyles
+    @stack('head')
+    @include('layouts.partials.pwa-meta')
 </head>
 <body class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100 antialiased [font-family:Inter,sans-serif]">
     <div class="min-h-screen">
@@ -25,15 +27,21 @@
                         <h1 class="text-lg font-bold text-white">{{ config('app.name') }}</h1>
                     </div>
                 </div>
+                <a href="{{ url('/negocios') }}" class="text-sm font-medium text-slate-400 transition hover:text-white">
+                    Negocios
+                </a>
+                <a href="{{ url('/disponibilidad') }}" class="text-sm font-medium text-slate-400 transition hover:text-white">
+                    Disponibilidad
+                </a>
                 <a href="{{ url('/') }}" class="text-sm font-medium text-slate-400 transition hover:text-white">
-                    Volver al inicio
+                    Inicio
                 </a>
             </div>
         </header>
 
         {{-- Main Content --}}
         <main class="mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
-            {{ $slot }}
+            @yield('content')
         </main>
 
         {{-- Footer --}}
