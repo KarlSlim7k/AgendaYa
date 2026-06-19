@@ -7,6 +7,25 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 
 ---
 
+## [Reportes — Fixes] - 2026-06-19
+
+> Correcciones en el sistema de reportes: export API roto, XLSX placeholder eliminado, duplicación de servicios resuelta.
+
+### 🐛 Corregido
+- **`ReportsController::exportAppointments`** — Ruta `GET /api/v1/business/export/appointments` ahora retorna CSV correctamente (antes 500 error por método faltante). Soporta filtros por fecha, servicio, empleado, estado.
+- **`EmployeeController::exportEmployees`** — Ruta `GET /api/v1/business/export/employees` ahora retorna CSV de empleados (antes 500 error). Columnas: ID, Nombre, Email, Teléfono, Estado, Servicios.
+- **`LocationReportsController::exportAppointments`** — Eliminado `?formato=xlsx` que siempre generaba CSV (xlsx nunca fue implementado). Ahora siempre CSV.
+
+### ♻️ Refactor
+- **Duplicación ReportsService/LocationReportService resuelta** — 8 métodos de métricas por sucursal ahora viven en `LocationReportService` como fuente única de verdad. `ReportsService` inyecta `LocationReportService` y delega. Se eliminan ~300 líneas de lógica duplicada.
+- **`ReportsService::resolveBusiness()`** — Extractor para evitar duplicación de validación de negocio activo.
+
+### 🧪 Tests
+- **ManagerFlowTest** — Corregido test `manager_can_export_reports` para usar `$this->get()` + `assertStatus(200)` en vez de `getJson()` + workaround (StreamedResponse no tiene `status()`).
+- **Suite completa: 462 tests, 0 fallos.**
+
+---
+
 ## [PLATAFORMA_ADMIN — Superadmin de Plataforma] - 2026-06-19
 
 > Módulo de mejora del panel superadmin existente (10 tabs). Agrega configuración Livewire, gestión de administradores de plataforma, atajos de teclado y tests.
