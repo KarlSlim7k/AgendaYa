@@ -364,6 +364,27 @@ class AppointmentRBACTest extends TestCase
     }
 
     /**
+     * Test: Usuario con correo no verificado no puede reservar
+     */
+    public function test_unverified_user_cannot_book_appointment(): void
+    {
+        $unverified = User::factory()->unverified()->create();
+        Sanctum::actingAs($unverified);
+
+        $fecha = Carbon::now()->next(Carbon::MONDAY)->setHour(14)->setMinute(0);
+
+        $response = $this->postJson('/api/v1/appointments', [
+            'business_id' => $this->business1->id,
+            'employee_id' => $this->employee1->id,
+            'service_id' => $this->service1->id,
+            'fecha_hora_inicio' => $fecha->format('Y-m-d H:i:s'),
+        ]);
+
+        $response->assertForbidden()
+            ->assertJsonPath('code', 'EMAIL_NOT_VERIFIED');
+    }
+
+    /**
      * Test: Global scope filtra citas por business_id del usuario
      */
     public function test_global_scope_filters_by_business_id(): void
@@ -380,5 +401,67 @@ class AppointmentRBACTest extends TestCase
         foreach ($appointments as $appointment) {
             $this->assertEquals($this->business1->id, $appointment->business_id);
         }
+    }
+
+    /**
+     * Test: bulk-cancel cancela citas del negocio y omite las de otro tenant
+     */
+    public function test_bulk_cancel_cancels_own_and_skips_other_tenant(): void
+    {
+        Sanctum::actingAs($this->adminBusiness1);
+
+        $response = $this->postJson('/api/v1/business/appointments/bulk-cancel', [
+            'appointment_ids' => [$this->appointment1->id, $this->appointment2->id],
+            'motivo_cancelacion' => 'Cierre temporal',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('total_procesadas', 1)
+            ->assertJsonPath('total_omitidas', 1);
+
+        $this->assertEquals(Appointment::ESTADO_CANCELLED, $this->appointment1->fresh()->estado);
+        // La cita del otro negocio no fue tocada
+        $this->assertEquals(Appointment::ESTADO_CONFIRMED, $this->appointment2->fresh()->estado);
+    }
+
+    /**
+     * Test: bulk-confirm confirma citas pendientes
+     */
+    public function test_bulk_confirm_confirms_pending_appointments(): void
+    {
+        $fecha = Carbon::now()->next(Carbon::TUESDAY)->setHour(11)->setMinute(0);
+        $pending = Appointment::factory()->create([
+            'business_id' => $this->business1->id,
+            'user_id' => $this->userFinal->id,
+            'employee_id' => $this->employee1->id,
+            'service_id' => $this->service1->id,
+            'fecha_hora_inicio' => $fecha,
+            'fecha_hora_fin' => $fecha->copy()->addMinutes(30),
+            'estado' => Appointment::ESTADO_PENDING,
+        ]);
+
+        Sanctum::actingAs($this->adminBusiness1);
+
+        $response = $this->postJson('/api/v1/business/appointments/bulk-confirm', [
+            'appointment_ids' => [$pending->id],
+        ]);
+
+        $response->assertOk()->assertJsonPath('total_procesadas', 1);
+        $this->assertEquals(Appointment::ESTADO_CONFIRMED, $pending->fresh()->estado);
+    }
+
+    /**
+     * Test: bulk-cancel sin permiso cita.update devuelve 403
+     */
+    public function test_bulk_cancel_requires_permission(): void
+    {
+        $outsider = User::factory()->create(['current_business_id' => $this->business1->id]);
+        Sanctum::actingAs($outsider);
+
+        $response = $this->postJson('/api/v1/business/appointments/bulk-cancel', [
+            'appointment_ids' => [$this->appointment1->id],
+        ]);
+
+        $response->assertForbidden();
     }
 }

@@ -42,22 +42,17 @@ class CompleteBusinessFlowTest extends TestCase
     {
         parent::setUp();
 
+        // Seed de roles y permisos reales (el RBAC enforced requiere los permisos)
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\RolesAndPermissionsSeeder']);
+
         // Crear usuario propietario del negocio
         $this->owner = User::factory()->create([
             'nombre' => 'Business Owner',
             'email' => 'owner@example.com',
         ]);
 
-        // Crear rol de NEGOCIO_ADMIN si no existe
-        $adminRole = Role::firstOrCreate(
-            ['nombre' => 'NEGOCIO_ADMIN'],
-            [
-                'display_name' => 'Administrador de Negocio',
-                'descripcion' => 'Administrador del negocio',
-                'nivel_jerarquia' => 3,
-            ]
-        );
-        
+        $adminRole = Role::where('nombre', 'NEGOCIO_ADMIN')->firstOrFail();
+
         // Crear negocio
         $this->business = Business::factory()->create([
             'nombre' => 'Test Business E2E',

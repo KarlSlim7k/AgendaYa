@@ -7,6 +7,55 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 
 ---
 
+## [Beta Cerrada — Pulido UX + API] - 2026-06-20
+
+> Cierre de los pendientes de UX/pulido tras el hardening de seguridad.
+
+### ✨ Agregado
+- **Ordenamiento en listings API** — `sort_by` / `sort_order` (lista blanca de columnas, anti-inyección) en `GET /services`, `/employees`, `/locations` vía trait `Api\Concerns\SortsQuery`.
+- **`PUT /api/v1/exceptions/{exception}`** — Editar excepciones de horario (antes solo crear/borrar). `UpdateScheduleExceptionRequest` + RBAC `sucursal.update`.
+- **Subida de imágenes** — `POST /uploads/business-logo` y `POST /uploads/employee-avatar/{employee}` (disco público, jpg/png/webp ≤2 MB, borra el archivo anterior si era local). Reemplaza el flujo de solo-URL-texto para logos y avatares.
+- **`docs/API_REFERENCE.md`** — Referencia completa de la API v1 (auth, RBAC, formato de errores, todos los grupos de endpoints) para la beta.
+
+### 🐛 Corregido
+- **Tests flaky por fecha** — `AvailabilityPageTest::day_endpoint...` y `EndToEndUserFlowTest::test_full_discovery...` usaban `Carbon::tomorrow()` y fallaban los sábados (mañana=domingo, sin horario). Ahora usan un día hábil determinista (`next(MONDAY)`).
+
+### ✅ Verificado (ya existía, audit desactualizado)
+- Empty states y modales de confirmación de borrado en los paneles Livewire de servicios/empleados ya estaban implementados, incluyendo guard de citas futuras y verificación de tenant en `ServicesList::delete` / `EmployeesList::delete`.
+
+### 🧪 Tests
+- Nuevos: `UploadApiTest` (4), sort en `ServiceApiTest` (2), update de excepción en `ScheduleApiTest` (1).
+- **Suite: 486 tests verdes, 0 fallos.**
+
+---
+
+## [Hardening Beta Cerrada — Seguridad + CRUD + Verificación] - 2026-06-20
+
+> Endurecimiento previo a beta cerrada: RBAC real en la API, CRUD de negocio/sucursal, verificación de correo y varios fixes de robustez.
+
+### 🔒 Seguridad
+- **RBAC real en la API** — `AppServiceProvider` ya no define los Gates de permisos como `fn => true`. Cada permiso (`servicio.*`, `empleado.*`, `sucursal.*`, `cita.*`, etc.) se valida contra `business_user_roles` del negocio activo vía `User::hasPermissionInBusiness`, con verificación de pertenencia al tenant cuando se pasa el recurso. **Antes, cualquier usuario autenticado podía crear/editar/borrar recursos de cualquier negocio.**
+- **6 Form Requests con `authorize()` stub** (`StoreServiceRequest`, `UpdateServiceRequest`, `StoreEmployeeRequest`, `UpdateEmployeeRequest`, `StoreScheduleTemplateRequest`, `StoreScheduleExceptionRequest`) — ahora hacen `->can('permiso')` real en vez de `return true`.
+- **`ScheduleController`** — descomentados los `$this->authorize('sucursal.read|update')` en index/update/destroy de templates y excepciones.
+- **Verificación de correo real** — `AuthController::register` ya no auto-verifica (`email_verified_at = now()` eliminado); ahora envía notificación de verificación. Nuevos endpoints: `GET /auth/email/verify/{id}/{hash}` (firmado) y `POST /auth/email/verification-notification` (reenvío, throttled). Reservar una cita requiere correo verificado (`EMAIL_NOT_VERIFIED`, 403).
+
+### ✨ Agregado
+- **CRUD API de Negocio** — `POST/GET/PUT/DELETE /api/v1/business` (controlador `Api\V1\BusinessController`). `POST` es onboarding: crea el negocio en estado `pending` y asigna al usuario como `NEGOCIO_ADMIN` (`BusinessService::createForOwner`). `estado` de aprobación no es editable por el negocio. Autorización vía `BusinessPolicy`.
+- **CRUD API de Sucursal** — `apiResource('locations')` (controlador `Api\V1\LocationController`, `LocationResource`). Respeta Global Scope por negocio y `BusinessLocationPolicy` (admin del negocio o manager de su sucursal). Validación de CP de 5 dígitos, zona horaria, lat/long.
+- **`AppointmentController::bulkCancel` / `bulkConfirm`** — Implementados los métodos que solo existían como rutas (antes 500). Saltan citas de otro tenant o con transición inválida; reportan `procesadas`/`omitidas`.
+- **`config/cors.php`** — Configuración CORS para la API (orígenes vía `CORS_ALLOWED_ORIGINS`).
+
+### 🐛 Corregido
+- **`EmployeeController::destroy`** — Bloquea (422 `EMPLOYEE_HAS_FUTURE_APPOINTMENTS`) la baja de empleados con citas futuras activas, evitando referencias huérfanas.
+- **Manejo de excepciones API** — `bootstrap/app.php` fuerza respuestas JSON para todo `api/*` (sin depender del header `Accept`) y mapea `ModelNotFoundException` a 404 JSON limpio en vez de stack trace.
+
+### 🧪 Tests
+- Nuevos: `BusinessLocationCrudTest`, `EmailVerificationApiTest`, denegación RBAC en `ServiceApiTest`, bulk + booking-gate en `AppointmentRBACTest`, guard de empleado en `EmployeeApiTest`.
+- Corregido `CompleteBusinessFlowTest` para seedear permisos reales (dependía del Gate permisivo).
+- **Suite: 477 tests verdes.** (2 fallos pre-existentes en `AvailabilityPageTest`/`EndToEndUserFlowTest` por dependencia de fecha — asumen slots "mañana" con horarios Lun–Sáb, fallan los sábados; no relacionados con estos cambios.)
+
+---
+
 ## [Reportes — Fixes] - 2026-06-19
 
 > Correcciones en el sistema de reportes: export API roto, XLSX placeholder eliminado, duplicación de servicios resuelta.

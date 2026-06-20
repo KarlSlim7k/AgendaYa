@@ -11,8 +11,7 @@ class StoreServiceRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // TODO: RBAC - Implementar permiso servicio.create
-        return true;
+        return $this->user()?->can('servicio.create') ?? false;
     }
 
     /**

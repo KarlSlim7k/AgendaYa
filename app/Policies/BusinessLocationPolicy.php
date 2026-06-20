@@ -36,4 +36,23 @@ class BusinessLocationPolicy
 
         return $user->hasRoleInBusiness('NEGOCIO_ADMIN', $user->current_business_id);
     }
+
+    /**
+     * Crear sucursales: solo NEGOCIO_ADMIN del negocio activo.
+     */
+    public function create(User $user): bool
+    {
+        return $user->current_business_id !== null
+            && $user->hasRoleInBusiness('NEGOCIO_ADMIN', $user->current_business_id);
+    }
+
+    /**
+     * Eliminar sucursales: NEGOCIO_ADMIN del negocio dueño de la sucursal.
+     */
+    public function delete(User $user, BusinessLocation $businessLocation): bool
+    {
+        return $businessLocation->business_id === $user->current_business_id
+            && $user->hasRoleInBusiness('NEGOCIO_ADMIN', $user->current_business_id)
+            && $user->hasPermissionInBusiness('sucursal.delete', $user->current_business_id);
+    }
 }

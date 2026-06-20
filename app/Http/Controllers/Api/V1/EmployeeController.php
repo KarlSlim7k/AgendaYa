@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\Concerns\SortsQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Employee\StoreEmployeeRequest;
 use App\Http\Requests\Employee\UpdateEmployeeRequest;
@@ -15,6 +16,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EmployeeController extends Controller
 {
+    use SortsQuery;
+
     /**
      * Display a listing of employees for the authenticated business.
      */
@@ -22,15 +25,16 @@ class EmployeeController extends Controller
     {
         $this->authorize('empleado.read');
 
-        $employees = Employee::query()
+        $query = Employee::query()
             ->when($request->estado, fn($q) => $q->where('estado', $request->estado))
             ->when($request->search, fn($q) => $q->where('nombre', 'like', "%{$request->search}%"))
             ->when($request->service_id, fn($q) => $q->conServicio($request->service_id))
             ->with('services:id,nombre,precio')
-            ->withCount('services')
-            ->paginate($request->per_page ?? 15);
+            ->withCount('services');
 
-        return EmployeeResource::collection($employees);
+        $this->applySort($query, $request, ['nombre', 'estado', 'created_at'], 'nombre');
+
+        return EmployeeResource::collection($query->paginate($request->per_page ?? 15));
     }
 
     /**
@@ -115,8 +119,17 @@ class EmployeeController extends Controller
             abort(403, 'No autorizado para eliminar este recurso');
         }
 
-        // Verificar si tiene citas futuras (cuando exista la tabla appointments)
-        // TODO: Agregar validación de citas futuras
+        // Bloquear si tiene citas futuras activas (pending/confirmed): borrarlo
+        // dejaría referencias huérfanas y clientes con citas sin empleado
+        $citasFuturas = $employee->appointments()->activas()->futuras()->count();
+
+        if ($citasFuturas > 0) {
+            return response()->json([
+                'message' => "No se puede eliminar el empleado porque tiene {$citasFuturas} cita(s) futura(s) activa(s). Reasigna o cancela esas citas primero.",
+                'code' => 'EMPLOYEE_HAS_FUTURE_APPOINTMENTS',
+                'citas_futuras' => $citasFuturas,
+            ], 422);
+        }
 
         $employee->delete();
 

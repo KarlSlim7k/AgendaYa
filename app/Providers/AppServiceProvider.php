@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Models\Appointment;
+use App\Models\Business;
 use App\Models\BusinessLocation;
 use App\Models\Employee;
 use App\Models\Service;
 use App\Policies\BusinessLocationPolicy;
+use App\Policies\BusinessPolicy;
 use App\Policies\EmployeePolicy;
 use App\Policies\ServicePolicy;
 use App\Services\ReportsService;
@@ -20,6 +22,7 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     protected $policies = [
+        Business::class => BusinessPolicy::class,
         Employee::class => EmployeePolicy::class,
         BusinessLocation::class => BusinessLocationPolicy::class,
         Service::class => ServicePolicy::class,
@@ -61,29 +64,36 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // TODO: Implementar RBAC real basado en tabla permissions
-        // Estos Gates temporales permiten todas las operaciones para desarrollo
+        // RBAC real: cada permiso se valida contra business_user_roles del negocio activo
+        // del usuario (ver User::hasPermissionInBusiness). Lista canónica seedeada en
+        // RolesAndPermissionsSeeder.
         $permissions = [
-            'servicio.read',
-            'servicio.create',
-            'servicio.update',
-            'servicio.delete',
-            'empleado.read',
-            'empleado.create',
-            'empleado.update',
-            'empleado.delete',
-            'agenda.read',
-            'agenda.create',
-            'agenda.update',
-            'agenda.delete',
-            'cita.read',
-            'cita.create',
-            'cita.update',
-            'cita.delete',
+            'negocio.create', 'negocio.read', 'negocio.update', 'negocio.delete',
+            'sucursal.create', 'sucursal.read', 'sucursal.update', 'sucursal.delete',
+            'servicio.read', 'servicio.create', 'servicio.update', 'servicio.delete',
+            'empleado.read', 'empleado.create', 'empleado.update', 'empleado.delete',
+            'agenda.read', 'agenda.create', 'agenda.update', 'agenda.delete',
+            'cita.read', 'cita.create', 'cita.update', 'cita.delete',
+            'reportes.read',
+            'perfil.read', 'perfil.create', 'perfil.update',
         ];
 
         foreach ($permissions as $permission) {
-            Gate::define($permission, fn ($user) => true);
+            Gate::define($permission, function ($user, $model = null) use ($permission) {
+                $businessId = $user->current_business_id;
+
+                if (! $businessId) {
+                    return false;
+                }
+
+                // Si se pasa un recurso del negocio, validar pertenencia al tenant
+                if (is_object($model) && isset($model->business_id)
+                    && (int) $model->business_id !== (int) $businessId) {
+                    return false;
+                }
+
+                return $user->hasPermissionInBusiness($permission, $businessId);
+            });
         }
 
         Gate::define('platform-admin', function ($user) {

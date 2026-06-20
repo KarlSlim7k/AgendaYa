@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Schedule\StoreScheduleExceptionRequest;
 use App\Http\Requests\Schedule\StoreScheduleTemplateRequest;
+use App\Http\Requests\Schedule\UpdateScheduleExceptionRequest;
 use App\Http\Resources\ScheduleExceptionResource;
 use App\Http\Resources\ScheduleTemplateResource;
 use App\Models\BusinessLocation;
@@ -21,7 +22,7 @@ class ScheduleController extends Controller
      */
     public function indexTemplates(BusinessLocation $location): AnonymousResourceCollection
     {
-        // TODO: Implement RBAC Gate - $this->authorize('sucursal.read');
+        $this->authorize('sucursal.read');
 
         // Verificar pertenencia al tenant
         if ($location->business_id !== auth()->user()->current_business_id) {
@@ -68,7 +69,7 @@ class ScheduleController extends Controller
      */
     public function updateTemplate(Request $request, ScheduleTemplate $template): ScheduleTemplateResource
     {
-        // TODO: Implement RBAC Gate - $this->authorize('sucursal.update');
+        $this->authorize('sucursal.update');
 
         // Verificar pertenencia al tenant a través de location
         if ($template->businessLocation->business_id !== auth()->user()->current_business_id) {
@@ -91,7 +92,7 @@ class ScheduleController extends Controller
      */
     public function indexExceptions(Request $request, BusinessLocation $location): AnonymousResourceCollection
     {
-        // TODO: Implement RBAC Gate - $this->authorize('sucursal.read');
+        $this->authorize('sucursal.read');
 
         // Verificar pertenencia al tenant
         if ($location->business_id !== auth()->user()->current_business_id) {
@@ -130,11 +131,26 @@ class ScheduleController extends Controller
     }
 
     /**
+     * Update a schedule exception.
+     */
+    public function updateException(UpdateScheduleExceptionRequest $request, ScheduleException $exception): ScheduleExceptionResource
+    {
+        // Verificar pertenencia al tenant a través de location
+        if ($exception->businessLocation->business_id !== auth()->user()->current_business_id) {
+            abort(403, 'No autorizado para modificar este recurso');
+        }
+
+        $exception->update($request->validated());
+
+        return new ScheduleExceptionResource($exception->fresh());
+    }
+
+    /**
      * Remove schedule exception.
      */
     public function destroyException(ScheduleException $exception): JsonResponse
     {
-        // TODO: Implement RBAC Gate - $this->authorize('sucursal.update');
+        $this->authorize('sucursal.update');
 
         // Verificar pertenencia al tenant a través de location
         if ($exception->businessLocation->business_id !== auth()->user()->current_business_id) {

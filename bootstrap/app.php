@@ -19,6 +19,22 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Forzar respuestas JSON para toda la API, sin importar el header Accept del cliente
+        $exceptions->shouldRenderJsonWhen(
+            fn ($request, \Throwable $e) => $request->is('api/*') || $request->expectsJson()
+        );
+
+        // Modelo no encontrado (route-model binding o findOrFail) → 404 JSON limpio,
+        // nunca un stack trace
+        $exceptions->render(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e, $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Recurso no encontrado',
+                    'code' => 'NOT_FOUND',
+                ], 404);
+            }
+        });
+
         // #region agent log
         // Manejar errores de conexión a base de datos
         $exceptions->render(function (\PDOException $e, $request) {

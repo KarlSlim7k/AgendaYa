@@ -11,8 +11,7 @@ class UpdateServiceRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // TODO: RBAC - Implementar permiso servicio.update
-        return true;
+        return $this->user()?->can('servicio.update') ?? false;
     }
 
     /**

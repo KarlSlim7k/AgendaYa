@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\Concerns\SortsQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Service\StoreServiceRequest;
 use App\Http\Requests\Service\UpdateServiceRequest;
@@ -13,6 +14,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ServiceController extends Controller
 {
+    use SortsQuery;
+
     /**
      * Display a listing of services for the authenticated business.
      */
@@ -20,14 +23,15 @@ class ServiceController extends Controller
     {
         $this->authorize('servicio.read');
 
-        $services = Service::query()
+        $query = Service::query()
             ->when($request->activo !== null, fn($q) => $q->where('activo', $request->boolean('activo')))
             ->when($request->search, fn($q) => $q->where('nombre', 'like', "%{$request->search}%"))
             ->with('employees:id,nombre')
-            ->withCount('employees')
-            ->paginate($request->per_page ?? 15);
+            ->withCount('employees');
 
-        return ServiceResource::collection($services);
+        $this->applySort($query, $request, ['nombre', 'precio', 'duracion_minutos', 'created_at'], 'nombre');
+
+        return ServiceResource::collection($query->paginate($request->per_page ?? 15));
     }
 
     /**

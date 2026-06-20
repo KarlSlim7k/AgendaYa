@@ -187,7 +187,8 @@ class AvailabilityPageTest extends TestCase
 
     public function test_day_endpoint_returns_slots_grouped_by_employee(): void
     {
-        $tomorrow = Carbon::tomorrow();
+        // Día hábil determinista (lunes) para no depender de qué día sea "mañana"
+        $tomorrow = Carbon::now()->next(Carbon::MONDAY);
 
         $response = $this->getJson('/api/v1/public/availability/day?' . http_build_query([
             'business_id' => $this->business->id,

@@ -11,7 +11,7 @@ class StoreScheduleTemplateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true; // TODO: RBAC - $this->user()->can('sucursal.update');
+        return $this->user()?->can('sucursal.update') ?? false;
     }
 
     /**

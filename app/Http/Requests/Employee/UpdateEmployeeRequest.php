@@ -11,8 +11,7 @@ class UpdateEmployeeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // TODO: RBAC - Implementar permiso empleado.update
-        return true;
+        return $this->user()?->can('empleado.update') ?? false;
     }
 
     /**

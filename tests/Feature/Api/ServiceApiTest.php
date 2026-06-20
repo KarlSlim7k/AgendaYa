@@ -269,4 +269,56 @@ class ServiceApiTest extends TestCase
         $response->assertOk()
             ->assertJsonCount(1, 'data');
     }
+
+    /** @test */
+    public function it_sorts_services_by_precio_desc()
+    {
+        Sanctum::actingAs($this->adminUser);
+
+        Service::factory()->create(['business_id' => $this->business->id, 'nombre' => 'Barato', 'precio' => 50]);
+        Service::factory()->create(['business_id' => $this->business->id, 'nombre' => 'Caro', 'precio' => 500]);
+        Service::factory()->create(['business_id' => $this->business->id, 'nombre' => 'Medio', 'precio' => 200]);
+
+        $response = $this->getJson('/api/v1/services?sort_by=precio&sort_order=desc');
+
+        $response->assertOk();
+        $precios = collect($response->json('data'))->pluck('precio')->all();
+        $this->assertEquals([500, 200, 50], array_map('intval', $precios));
+    }
+
+    /** @test */
+    public function it_ignores_non_whitelisted_sort_column()
+    {
+        Sanctum::actingAs($this->adminUser);
+        Service::factory()->count(2)->create(['business_id' => $this->business->id]);
+
+        // columna no permitida → no rompe, cae al default
+        $this->getJson('/api/v1/services?sort_by=business_id;DROP')->assertOk();
+    }
+
+    /** @test */
+    public function it_denies_service_creation_without_permission()
+    {
+        // NEGOCIO_STAFF solo tiene servicio.read, no servicio.create
+        $staffUser = User::factory()->create();
+        $staffRole = Role::where('nombre', 'NEGOCIO_STAFF')->first();
+        BusinessUserRole::create([
+            'user_id' => $staffUser->id,
+            'business_id' => $this->business->id,
+            'role_id' => $staffRole->id,
+        ]);
+        $staffUser->current_business_id = $this->business->id;
+        $staffUser->save();
+
+        Sanctum::actingAs($staffUser);
+
+        $response = $this->postJson('/api/v1/services', [
+            'nombre' => 'Servicio no autorizado',
+            'duracion_minutos' => 30,
+            'precio' => 100.00,
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseMissing('services', ['nombre' => 'Servicio no autorizado']);
+    }
 }

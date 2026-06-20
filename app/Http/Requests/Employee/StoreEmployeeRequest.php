@@ -12,8 +12,7 @@ class StoreEmployeeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // TODO: RBAC - Implementar permiso empleado.create
-        return true;
+        return $this->user()?->can('empleado.create') ?? false;
     }
 
     /**

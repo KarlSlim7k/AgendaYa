@@ -11,8 +11,7 @@ class StoreScheduleExceptionRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // TODO: RBAC - Implementar permiso sucursal.update
-        return true;
+        return $this->user()?->can('sucursal.update') ?? false;
     }
 
     /**

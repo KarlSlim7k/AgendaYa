@@ -258,6 +258,33 @@ class ScheduleApiTest extends TestCase
     }
 
     /** @test */
+    public function it_updates_schedule_exception()
+    {
+        Sanctum::actingAs($this->adminUser);
+
+        $exception = ScheduleException::create([
+            'business_location_id' => $this->location->id,
+            'fecha' => '2026-12-25',
+            'tipo' => 'feriado',
+            'motivo' => 'Navidad',
+            'todo_el_dia' => true,
+        ]);
+
+        $response = $this->putJson("/api/v1/exceptions/{$exception->id}", [
+            'motivo' => 'Navidad y posada',
+            'tipo' => 'cierre',
+        ]);
+
+        $response->assertOk()->assertJsonPath('data.motivo', 'Navidad y posada');
+
+        $this->assertDatabaseHas('schedule_exceptions', [
+            'id' => $exception->id,
+            'tipo' => 'cierre',
+            'motivo' => 'Navidad y posada',
+        ]);
+    }
+
+    /** @test */
     public function it_prevents_accessing_schedules_from_another_business()
     {
         Sanctum::actingAs($this->adminUser);

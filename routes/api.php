@@ -5,9 +5,12 @@ use App\Http\Controllers\Api\Public\AvailabilityController as PublicAvailability
 use App\Http\Controllers\Api\Public\BusinessController;
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
+use App\Http\Controllers\Api\V1\BusinessController as BusinessManagementController;
 use App\Http\Controllers\Api\V1\EmployeeController;
+use App\Http\Controllers\Api\V1\LocationController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\ServiceController;
+use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\ReportsController;
 use App\Http\Controllers\Manager\StaffController;
 use App\Http\Controllers\Manager\LocationMetricsController;
@@ -20,6 +23,11 @@ Route::prefix('v1')->group(function () {
     // Autenticación móvil
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
+
+    // Verificación de correo (enlace firmado enviado por email)
+    Route::get('/auth/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+        ->middleware('signed')
+        ->name('api.verification.verify');
     
     // Búsqueda de negocios (público)
     Route::get('/businesses', [BusinessController::class, 'index']);
@@ -52,6 +60,11 @@ Route::middleware('auth:sanctum')->group(function () {
         // Logout
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/user/profile', [AuthController::class, 'profile']);
+
+        // Reenviar correo de verificación
+        Route::post('/auth/email/verification-notification', [AuthController::class, 'resendVerification'])
+            ->middleware('throttle:6,1')
+            ->name('verification.send');
 
         // Mis citas (USUARIO_FINAL)
         Route::prefix('my')->name('api.my.')->group(function () {
@@ -91,6 +104,19 @@ Route::middleware('auth:sanctum')->group(function () {
             'destroy' => 'api.services.destroy',
         ]);
 
+        // Subida de imágenes (logo de negocio, avatar de empleado)
+        Route::post('/uploads/business-logo', [UploadController::class, 'businessLogo']);
+        Route::post('/uploads/employee-avatar/{employee}', [UploadController::class, 'employeeAvatar']);
+
+        // Sucursales (CRUD del negocio activo)
+        Route::apiResource('locations', LocationController::class)->names([
+            'index' => 'api.locations.index',
+            'store' => 'api.locations.store',
+            'show' => 'api.locations.show',
+            'update' => 'api.locations.update',
+            'destroy' => 'api.locations.destroy',
+        ]);
+
         // Empleados
         Route::apiResource('employees', EmployeeController::class)->names([
             'index' => 'api.employees.index',
@@ -113,6 +139,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Actualizar/eliminar templates y excepciones
         Route::put('/schedules/{template}', [ScheduleController::class, 'updateTemplate']);
+        Route::put('/exceptions/{exception}', [ScheduleController::class, 'updateException']);
         Route::delete('/exceptions/{exception}', [ScheduleController::class, 'destroyException']);
 
         // Manager - Staff
@@ -135,6 +162,15 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/export/revenue', [LocationReportsController::class, 'exportRevenue']);
             Route::get('/export/employees', [LocationReportsController::class, 'exportEmployees']);
             Route::get('/export/cancellations', [LocationReportsController::class, 'exportCancellations']);
+        });
+
+        // Gestión del negocio activo (onboarding + CRUD)
+        Route::prefix('business')->group(function () {
+            Route::post('/', [BusinessManagementController::class, 'store']);
+            Route::get('/', [BusinessManagementController::class, 'show']);
+            Route::put('/', [BusinessManagementController::class, 'update']);
+            Route::patch('/', [BusinessManagementController::class, 'update']);
+            Route::delete('/', [BusinessManagementController::class, 'destroy']);
         });
 
         // Reportes y métricas

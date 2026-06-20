@@ -25,22 +25,75 @@ class AuthController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'telefono' => $request->telefono,
-            'email_verified_at' => now(),
         ]);
+
+        // Enviar correo de verificación (el email NO se da por verificado al registrar)
+        $user->sendEmailVerificationNotification();
 
         // Crear token Sanctum para el usuario
         $token = $user->createToken('mobile-app')->plainTextToken;
 
         return response()->json([
-            'message' => 'Usuario registrado exitosamente',
+            'message' => 'Usuario registrado. Revisa tu correo para verificar tu cuenta.',
             'user' => [
                 'id' => $user->id,
                 'name' => $user->nombre,
                 'email' => $user->email,
                 'telefono' => $user->telefono,
+                'email_verified' => false,
             ],
             'token' => $token,
         ], 201);
+    }
+
+    /**
+     * Reenviar el correo de verificación al usuario autenticado.
+     *
+     * POST /api/v1/auth/email/verification-notification
+     */
+    public function resendVerification(Request $request): JsonResponse
+    {
+        if ($request->user()->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'El correo electrónico ya está verificado',
+            ]);
+        }
+
+        $request->user()->sendEmailVerificationNotification();
+
+        return response()->json([
+            'message' => 'Correo de verificación reenviado',
+        ]);
+    }
+
+    /**
+     * Verificar el correo a partir del enlace firmado del email.
+     *
+     * GET /api/v1/auth/email/verify/{id}/{hash}  (ruta firmada)
+     */
+    public function verifyEmail(Request $request, int $id, string $hash): JsonResponse
+    {
+        $user = User::findOrFail($id);
+
+        if (! hash_equals($hash, sha1($user->getEmailForVerification()))) {
+            return response()->json([
+                'message' => 'Enlace de verificación inválido',
+                'code' => 'INVALID_VERIFICATION_LINK',
+            ], 403);
+        }
+
+        if ($user->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'El correo electrónico ya estaba verificado',
+            ]);
+        }
+
+        $user->markEmailAsVerified();
+        event(new \Illuminate\Auth\Events\Verified($user));
+
+        return response()->json([
+            'message' => 'Correo electrónico verificado exitosamente',
+        ]);
     }
 
     /**

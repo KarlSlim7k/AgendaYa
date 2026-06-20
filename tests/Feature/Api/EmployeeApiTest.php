@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Appointment;
 use App\Models\Business;
 use App\Models\BusinessLocation;
 use App\Models\BusinessUserRole;
@@ -9,6 +10,7 @@ use App\Models\Employee;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -203,6 +205,38 @@ class EmployeeApiTest extends TestCase
         $this->assertSoftDeleted('employees', [
             'id' => $employee->id,
         ]);
+    }
+
+    /** @test */
+    public function it_blocks_deleting_employee_with_future_appointments()
+    {
+        Sanctum::actingAs($this->adminUser);
+
+        $employee = Employee::factory()->create([
+            'business_id' => $this->business->id,
+        ]);
+        $service = Service::factory()->create([
+            'business_id' => $this->business->id,
+        ]);
+        $client = User::factory()->create();
+
+        $fecha = Carbon::now()->addDays(3)->setHour(10);
+        Appointment::factory()->create([
+            'business_id' => $this->business->id,
+            'user_id' => $client->id,
+            'employee_id' => $employee->id,
+            'service_id' => $service->id,
+            'fecha_hora_inicio' => $fecha,
+            'fecha_hora_fin' => $fecha->copy()->addMinutes(30),
+            'estado' => Appointment::ESTADO_CONFIRMED,
+        ]);
+
+        $response = $this->deleteJson("/api/v1/employees/{$employee->id}");
+
+        $response->assertStatus(422)
+            ->assertJsonPath('code', 'EMPLOYEE_HAS_FUTURE_APPOINTMENTS');
+
+        $this->assertNotSoftDeleted('employees', ['id' => $employee->id]);
     }
 
     /** @test */

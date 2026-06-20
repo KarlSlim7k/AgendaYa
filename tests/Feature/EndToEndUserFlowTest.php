@@ -106,8 +106,8 @@ class EndToEndUserFlowTest extends TestCase
             'business_id' => $this->business->id,
             'service_id' => $this->service->id,
             'location_id' => $this->location->id,
-            'fecha_inicio' => Carbon::tomorrow()->format('Y-m-d'),
-            'fecha_fin' => Carbon::tomorrow()->format('Y-m-d'),
+            'fecha_inicio' => Carbon::now()->next(Carbon::MONDAY)->format('Y-m-d'),
+            'fecha_fin' => Carbon::now()->next(Carbon::MONDAY)->format('Y-m-d'),
         ]));
         $summary->assertOk();
         $this->assertGreaterThan(0, $summary->json('data.total_slots'));
