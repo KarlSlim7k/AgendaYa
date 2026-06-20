@@ -96,6 +96,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('notifications.index');
 });
 
+// Legal (público)
+Route::get('/terminos', function () {
+    return view('legal.terms');
+})->name('legal.terms');
+
+Route::get('/privacidad', function () {
+    return view('legal.privacy');
+})->name('legal.privacy');
+
 Route::get('/n/{slug}', function (string $slug, \App\Http\Controllers\Web\SeoController $seo) {
     return view('businesses.show', [
         'slug' => $slug,

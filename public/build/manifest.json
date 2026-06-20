@@ -1,14 +1,18 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-BvVEMWOD.css",
+    "file": "assets/app-CTFfRHGY.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-BR77_l1h.js",
+    "file": "assets/app-Bl_OQ49R.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "resources/js/businesses.js",
+      "resources/js/availability.js"
+    ]
   },
   "resources/js/availability.js": {
     "file": "assets/availability-QTCeeEQk.js",
@@ -17,7 +21,7 @@
     "isEntry": true
   },
   "resources/js/businesses.js": {
-    "file": "assets/businesses-D6TfJ8ej.js",
+    "file": "assets/businesses-_2uqQtOY.js",
     "name": "businesses",
     "src": "resources/js/businesses.js",
     "isEntry": true

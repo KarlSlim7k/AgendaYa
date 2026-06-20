@@ -1,25 +1,48 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+@extends('layouts.auth-marketing')
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@section('auth_title', 'Recuperar contraseña | AgendaYa')
+@section('tag', 'Recuperación de acceso')
+@section('title', '¿Olvidaste tu contraseña?')
+@section('subtitle', 'Ingresa tu correo y te enviaremos un enlace para crear una nueva contraseña.')
 
-    <form method="POST" action="{{ route('password.email') }}">
+@section('nav_action')
+    <a href="{{ route('login') }}" class="btn-ghost">Iniciar sesión</a>
+@endsection
+
+@section('aside_title', 'Tu cuenta, siempre segura')
+@section('aside_text', 'Verificamos cada solicitud de cambio de contraseña para proteger tu negocio y tus datos.')
+@section('aside_points')
+    <li>Enlace de recuperación válido por tiempo limitado.</li>
+    <li>Notificación inmediata a tu correo registrado.</li>
+    <li>Tus datos de negocio permanecen protegidos.</li>
+@endsection
+
+@section('content')
+    <form method="POST" action="{{ route('password.email') }}" class="auth-form" novalidate>
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input
+                id="email"
+                type="email"
+                name="email"
+                value="{{ old('email') }}"
+                required
+                autofocus
+                autocomplete="username"
+                placeholder="tu@negocio.com"
+            >
+            @error('email')
+                <p class="field-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn-primary">Enviar enlace de recuperación</button>
     </form>
-</x-guest-layout>
+
+    <p class="foot-note">
+        ¿Recordaste tu contraseña?
+        <a href="{{ route('login') }}">Inicia sesión aquí</a>
+    </p>
+@endsection

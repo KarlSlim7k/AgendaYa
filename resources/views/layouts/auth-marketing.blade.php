@@ -7,34 +7,31 @@
     <title>@yield('auth_title', 'AgendaYa')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300..900;1,300..900&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
 
         :root {
-            --bg: #080E1C;
-            --bg-2: #0D1526;
-            --bg-3: #111D35;
-            --teal: #00E5A0;
-            --teal-dim: #00C88A;
-            --coral: #FF5C38;
-            --coral-dim: #E04C2C;
-            --white: #F0F4FF;
-            --muted: #6B7FA8;
-            --border: rgba(255, 255, 255, 0.1);
-            --danger: #FF7D7D;
-            --font-head: 'Syne', sans-serif;
-            --font-body: 'DM Sans', sans-serif;
+            --paper: #F4EEE1;
+            --paper-dark: #E9DFC9;
+            --ink: #1B2030;
+            --ink-soft: #4E5266;
+            --terracotta: #C1502E;
+            --terracotta-dark: #9A3D21;
+            --terracotta-light: #E2A584;
+            --sage-dark: #3F5447;
+            --danger: #B3261E;
+            --border: rgba(27, 32, 48, 0.15);
+            --font-head: 'Fraunces', serif;
+            --font-body: 'Schibsted Grotesk', sans-serif;
         }
 
         body {
             margin: 0;
             min-height: 100vh;
             font-family: var(--font-body);
-            color: var(--white);
-            background: radial-gradient(circle at 8% 12%, rgba(0, 229, 160, 0.12), transparent 40%),
-                        radial-gradient(circle at 88% 22%, rgba(255, 92, 56, 0.12), transparent 42%),
-                        var(--bg);
+            color: var(--ink);
+            background: var(--paper);
             overflow-x: hidden;
             position: relative;
         }
@@ -44,21 +41,8 @@
             position: fixed;
             inset: 0;
             pointer-events: none;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-            background-size: 56px 56px;
-            mask-image: radial-gradient(ellipse at center, black 25%, transparent 85%);
-            z-index: -2;
-        }
-
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-            opacity: 0.3;
-            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(27, 32, 48, 0.14) 1px, transparent 1px);
+            background-size: 22px 22px;
             z-index: -1;
         }
 
@@ -67,9 +51,8 @@
             margin: 20px auto 0;
             height: 70px;
             border-radius: 14px;
-            border: 1px solid var(--border);
-            background: rgba(13, 21, 38, 0.82);
-            backdrop-filter: blur(14px);
+            border: 2px solid var(--ink);
+            background: var(--paper);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -77,15 +60,33 @@
         }
 
         .nav-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             text-decoration: none;
-            color: var(--white);
+            color: var(--ink);
             font-family: var(--font-head);
             font-size: 1.4rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
+            font-weight: 600;
+            letter-spacing: -0.01em;
         }
 
-        .nav-logo span { color: var(--teal); }
+        .nav-logo::before {
+            content: 'A';
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid var(--ink);
+            background: var(--terracotta);
+            color: var(--paper);
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .nav-logo span { color: var(--terracotta-dark); }
 
         .nav-actions {
             display: flex;
@@ -96,15 +97,15 @@
         .back-link {
             text-decoration: none;
             font-size: 0.9rem;
-            color: var(--muted);
+            color: var(--ink-soft);
             padding: 10px 12px;
             border-radius: 8px;
             transition: color 0.2s ease, background 0.2s ease;
         }
 
         .back-link:hover {
-            color: var(--white);
-            background: rgba(255, 255, 255, 0.06);
+            color: var(--terracotta-dark);
+            background: var(--paper-dark);
         }
 
         .btn-ghost {
@@ -112,18 +113,18 @@
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            border: 1px solid var(--border);
-            color: var(--white);
+            border: 2px solid var(--ink);
+            color: var(--ink);
             font-weight: 600;
             font-size: 0.88rem;
-            padding: 10px 16px;
-            border-radius: 9px;
+            padding: 9px 16px;
+            border-radius: 999px;
             transition: all 0.2s ease;
         }
 
         .btn-ghost:hover {
-            border-color: rgba(0, 229, 160, 0.55);
-            color: var(--teal);
+            background: var(--ink);
+            color: var(--paper);
         }
 
         .auth-main {
@@ -138,13 +139,11 @@
         .auth-card,
         .auth-panel {
             border-radius: 20px;
-            border: 1px solid var(--border);
-            background: rgba(13, 21, 38, 0.86);
-            backdrop-filter: blur(16px);
-            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.46);
         }
 
         .auth-card {
+            border: 2px solid var(--ink);
+            background: var(--paper);
             padding: 34px 32px;
         }
 
@@ -153,9 +152,9 @@
             align-items: center;
             gap: 7px;
             border-radius: 999px;
-            border: 1px solid rgba(0, 229, 160, 0.28);
-            background: rgba(0, 229, 160, 0.1);
-            color: var(--teal);
+            border: 1px solid var(--border);
+            background: var(--paper);
+            color: var(--ink-soft);
             padding: 6px 12px;
             font-size: 0.7rem;
             letter-spacing: 0.13em;
@@ -168,20 +167,22 @@
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: var(--teal);
+            background: var(--terracotta);
         }
 
         .auth-card h1 {
             margin: 16px 0 10px;
             font-family: var(--font-head);
+            font-weight: 500;
             font-size: clamp(1.95rem, 3vw, 2.55rem);
             line-height: 1.1;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.01em;
+            color: var(--ink);
         }
 
         .auth-subtitle {
             margin: 0 0 26px;
-            color: var(--muted);
+            color: var(--ink-soft);
             font-size: 1rem;
             line-height: 1.6;
             max-width: 560px;
@@ -189,12 +190,13 @@
 
         .status-banner {
             margin: 0 0 18px;
-            border: 1px solid rgba(0, 229, 160, 0.3);
-            background: rgba(0, 229, 160, 0.1);
-            color: var(--teal);
+            border: 1px solid var(--sage-dark);
+            background: var(--paper-dark);
+            color: var(--sage-dark);
             border-radius: 10px;
             padding: 11px 12px;
             font-size: 0.92rem;
+            font-weight: 500;
         }
 
         .auth-form {
@@ -212,28 +214,28 @@
         .field label {
             font-size: 0.9rem;
             font-weight: 500;
-            color: rgba(240, 244, 255, 0.9);
+            color: var(--ink);
         }
 
         .field input {
             width: 100%;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 2px solid var(--border);
             border-radius: 10px;
-            background: rgba(8, 14, 28, 0.85);
-            color: var(--white);
+            background: var(--paper);
+            color: var(--ink);
             font-size: 0.95rem;
-            padding: 13px 14px;
+            padding: 12px 14px;
             outline: none;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .field input::placeholder {
-            color: rgba(107, 127, 168, 0.75);
+            color: rgba(78, 82, 102, 0.6);
         }
 
         .field input:focus {
-            border-color: var(--teal);
-            box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.16);
+            border-color: var(--terracotta);
+            box-shadow: 0 0 0 3px rgba(193, 80, 46, 0.15);
         }
 
         .field-error {
@@ -255,52 +257,53 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            color: var(--muted);
+            color: var(--ink-soft);
             font-size: 0.88rem;
         }
 
         .checkbox-wrap input {
             width: 16px;
             height: 16px;
-            accent-color: var(--teal);
+            accent-color: var(--terracotta);
         }
 
         .text-link {
-            color: var(--teal);
+            color: var(--terracotta-dark);
             text-decoration: none;
             font-size: 0.88rem;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .text-link:hover { text-decoration: underline; }
 
         .btn-primary {
             margin-top: 8px;
-            border: none;
-            border-radius: 10px;
-            background: var(--coral);
-            color: #fff;
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            background: var(--ink);
+            color: var(--paper);
             font-family: var(--font-body);
             font-size: 0.95rem;
             font-weight: 700;
             cursor: pointer;
-            padding: 14px 16px;
-            transition: transform 0.15s ease, background 0.2s ease;
+            padding: 13px 16px;
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
         }
 
         .btn-primary:hover {
-            background: var(--coral-dim);
+            background: var(--terracotta-dark);
+            border-color: var(--terracotta-dark);
             transform: translateY(-1px);
         }
 
         .foot-note {
             margin: 18px 0 0;
-            color: var(--muted);
+            color: var(--ink-soft);
             font-size: 0.92rem;
         }
 
         .foot-note a {
-            color: var(--teal);
+            color: var(--terracotta-dark);
             text-decoration: none;
             font-weight: 600;
         }
@@ -310,42 +313,25 @@
         .auth-panel {
             position: relative;
             overflow: hidden;
+            border: 2px solid var(--ink);
+            background: var(--ink);
+            background-image: radial-gradient(circle, rgba(244, 238, 225, 0.12) 1px, transparent 1px);
+            background-size: 22px 22px;
             padding: 38px 32px;
             display: flex;
             flex-direction: column;
             justify-content: center;
         }
 
-        .auth-panel::before {
-            content: '';
-            position: absolute;
-            width: 340px;
-            height: 340px;
-            right: -120px;
-            top: -120px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 229, 160, 0.2) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .auth-panel::after {
-            content: '';
-            position: absolute;
-            width: 280px;
-            height: 280px;
-            left: -110px;
-            bottom: -110px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 92, 56, 0.18) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
         .auth-panel h2 {
             margin: 0;
             font-family: var(--font-head);
+            font-style: italic;
+            font-weight: 500;
             font-size: clamp(1.45rem, 2vw, 2.05rem);
             line-height: 1.25;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.01em;
+            color: var(--paper);
             position: relative;
             z-index: 1;
         }
@@ -354,7 +340,7 @@
             position: relative;
             z-index: 1;
             margin: 14px 0 24px;
-            color: var(--muted);
+            color: rgba(244, 238, 225, 0.7);
             line-height: 1.7;
             font-size: 0.96rem;
             max-width: 36ch;
@@ -371,12 +357,12 @@
         }
 
         .benefits li {
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(244, 238, 225, 0.18);
             border-radius: 11px;
-            background: rgba(8, 14, 28, 0.6);
+            background: rgba(244, 238, 225, 0.06);
             padding: 11px 12px 11px 34px;
             font-size: 0.9rem;
-            color: rgba(240, 244, 255, 0.92);
+            color: rgba(244, 238, 225, 0.92);
             position: relative;
         }
 
@@ -386,7 +372,7 @@
             left: 12px;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--teal);
+            color: var(--terracotta-light);
             font-weight: 700;
         }
 
@@ -431,9 +417,9 @@
 </head>
 <body>
     <header class="auth-nav">
-        <a href="/index.html" class="nav-logo">Agenda<span>Ya</span></a>
+        <a href="{{ url('/') }}" class="nav-logo">Agenda<span>Ya</span></a>
         <div class="nav-actions">
-            <a href="/index.html" class="back-link">Volver al inicio</a>
+            <a href="{{ url('/') }}" class="back-link">Volver al inicio</a>
             @yield('nav_action')
         </div>
     </header>
@@ -444,8 +430,15 @@
             <h1>@yield('title')</h1>
             <p class="auth-subtitle">@yield('subtitle')</p>
 
+            @php
+                $authStatusMessages = [
+                    'passwords.sent' => 'Te enviamos un enlace para restablecer tu contraseña a tu correo.',
+                    'passwords.reset' => 'Tu contraseña se restableció correctamente.',
+                    'verification-link-sent' => 'Te enviamos un nuevo enlace de verificación a tu correo.',
+                ];
+            @endphp
             @if (session('status'))
-                <div class="status-banner">{{ session('status') }}</div>
+                <div class="status-banner">{{ $authStatusMessages[session('status')] ?? session('status') }}</div>
             @endif
 
             @yield('content')

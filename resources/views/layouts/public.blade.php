@@ -6,47 +6,38 @@
     <title>{{ $title ?? config('app.name') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300..900;1,300..900&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
     @include('partials.vite-assets')
     @livewireStyles
     @stack('head')
     @include('layouts.partials.pwa-meta')
+    <style>
+        .dot-grid {
+            background-image: radial-gradient(circle, rgba(27, 32, 48, 0.14) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+        .dot-grid-dark {
+            background-image: radial-gradient(circle, rgba(244, 238, 225, 0.12) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+    </style>
 </head>
-<body class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100 antialiased [font-family:Inter,sans-serif]">
+<body class="bg-paper font-body text-ink antialiased">
     <div class="min-h-screen">
-        {{-- Header --}}
-        <header class="border-b border-slate-800/70 bg-slate-950/90 backdrop-blur">
-            <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 md:px-6">
-                <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 shadow-lg shadow-emerald-600/30">
-                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-lg font-bold text-white">{{ config('app.name') }}</h1>
-                    </div>
-                </div>
-                <a href="{{ url('/negocios') }}" class="text-sm font-medium text-slate-400 transition hover:text-white">
-                    Negocios
-                </a>
-                <a href="{{ url('/disponibilidad') }}" class="text-sm font-medium text-slate-400 transition hover:text-white">
-                    Disponibilidad
-                </a>
-                <a href="{{ url('/') }}" class="text-sm font-medium text-slate-400 transition hover:text-white">
-                    Inicio
-                </a>
-            </div>
-        </header>
+        @livewire('PublicNav')
 
         {{-- Main Content --}}
-        <main class="mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
+        <main>
             @yield('content')
         </main>
 
         {{-- Footer --}}
-        <footer class="border-t border-slate-800/70 bg-slate-950/50 py-6 text-center text-xs text-slate-500">
-            <p>&copy; {{ date('Y') }} {{ config('app.name') }}. Todos los derechos reservados.</p>
+        <footer class="border-t-2 border-dashed border-ink/20 bg-paper-dark py-6 text-center text-xs text-ink-soft">
+            <p>&copy; {{ date('Y') }} {{ config('app.name') }} — Hecho en México.</p>
+            <p class="mt-2 flex items-center justify-center gap-4">
+                <a href="{{ route('legal.privacy') }}" class="hover:text-terracotta-dark">Privacidad</a>
+                <a href="{{ route('legal.terms') }}" class="hover:text-terracotta-dark">Términos</a>
+            </p>
         </footer>
     </div>
 

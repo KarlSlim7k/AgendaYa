@@ -226,6 +226,6 @@ class BookingPage extends Component
         
         return view('livewire.public-booking.booking-page', [
             'selectedServiceData' => $selectedServiceData,
-        ])->layout('layouts.public', ['title' => 'Reservar Cita - ' . $this->business->nombre]);
+        ])->extends('layouts.public', ['title' => 'Reservar Cita - ' . $this->business->nombre]);
     }
 }

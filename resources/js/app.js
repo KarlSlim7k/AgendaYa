@@ -1,5 +1,6 @@
 import './bootstrap';
 import './businesses';
+import './availability';
 
 import Alpine from 'alpinejs';
 

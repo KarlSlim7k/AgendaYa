@@ -1,27 +1,38 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+@extends('layouts.auth-marketing')
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+@section('auth_title', 'Confirmar contraseña | AgendaYa')
+@section('tag', 'Área segura')
+@section('title', 'Confirma tu contraseña')
+@section('subtitle', 'Esta es un área protegida de AgendaYa. Confirma tu contraseña antes de continuar.')
+
+@section('aside_title', 'Doble verificación, mayor seguridad')
+@section('aside_text', 'Protegemos las acciones sensibles de tu cuenta con una confirmación adicional.')
+@section('aside_points')
+    <li>Protección extra para cambios de cuenta.</li>
+    <li>Tus datos de negocio permanecen seguros.</li>
+    <li>Solo te lo pedimos en momentos clave.</li>
+@endsection
+
+@section('content')
+    <form method="POST" action="{{ route('password.confirm') }}" class="auth-form" novalidate>
         @csrf
 
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="field">
+            <label for="password">Contraseña</label>
+            <input
+                id="password"
+                type="password"
+                name="password"
+                required
+                autofocus
+                autocomplete="current-password"
+                placeholder="Tu contraseña"
+            >
+            @error('password')
+                <p class="field-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn-primary">Confirmar</button>
     </form>
-</x-guest-layout>
+@endsection
