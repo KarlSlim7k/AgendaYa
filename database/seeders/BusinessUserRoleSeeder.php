@@ -17,19 +17,29 @@ class BusinessUserRoleSeeder extends Seeder
     public function run(): void
     {
         $businesses = Business::where('estado', 'approved')->get();
-        $users = User::limit(10)->get(); // Primeros 10 usuarios
-        
-        $roleUsuarioFinal = Role::where('nombre', 'USUARIO_FINAL')->first();
+
+        // Mapeo explícito por email (no por posición): el orden de inserción de
+        // `users` no está garantizado entre motores de BD ni es estable si otro
+        // seeder crea un User antes de UserSeeder (ver PlatformAdminSeeder).
+        $adminEmails = ['carlos.martinez@example.com', 'maria.garcia@example.com', 'jose.rodriguez@example.com', 'ana.lopez@example.com'];
+        $managerEmails = ['luis.gonzalez@example.com', 'laura.hernandez@example.com'];
+        $staffEmails = ['miguel.diaz@example.com', 'sofia.morales@example.com', 'pedro.jimenez@example.com', 'isabel.mendoza@example.com'];
+
+        $users = User::whereIn('email', array_merge($adminEmails, $managerEmails, $staffEmails))
+            ->get()
+            ->keyBy('email');
+
         $roleStaff = Role::where('nombre', 'NEGOCIO_STAFF')->first();
         $roleManager = Role::where('nombre', 'NEGOCIO_MANAGER')->first();
         $roleAdmin = Role::where('nombre', 'NEGOCIO_ADMIN')->first();
 
         $assignedCount = 0;
+        $assignedByAdmin = $users[$adminEmails[0]]->id;
 
-        // Asignar NEGOCIO_ADMIN a cada negocio (primeros 4 usuarios)
+        // Asignar NEGOCIO_ADMIN a cada negocio (primeros 4 negocios aprobados)
         foreach ($businesses->take(4) as $index => $business) {
             BusinessUserRole::create([
-                'user_id' => $users[$index]->id,
+                'user_id' => $users[$adminEmails[$index]]->id,
                 'business_id' => $business->id,
                 'role_id' => $roleAdmin->id,
                 'assigned_by' => null, // Auto-asignado
@@ -38,16 +48,16 @@ class BusinessUserRoleSeeder extends Seeder
             $assignedCount++;
         }
 
-        // Asignar NEGOCIO_MANAGER a algunas sucursales (usuarios 5-6)
+        // Asignar NEGOCIO_MANAGER a algunas sucursales
         $estilos = $businesses->where('nombre', 'Estilos Modernos')->first();
         if ($estilos) {
             $estilosLocation = BusinessLocation::where('business_id', $estilos->id)->where('activo', true)->first();
             BusinessUserRole::create([
-                'user_id' => $users[4]->id,
+                'user_id' => $users[$managerEmails[0]]->id,
                 'business_id' => $estilos->id,
                 'role_id' => $roleManager->id,
                 'location_id' => $estilosLocation?->id,
-                'assigned_by' => $users[0]->id,
+                'assigned_by' => $assignedByAdmin,
                 'asignado_el' => now()->subDays(rand(15, 45)),
             ]);
             $assignedCount++;
@@ -57,33 +67,33 @@ class BusinessUserRoleSeeder extends Seeder
         if ($clinica) {
             $clinicaLocation = BusinessLocation::where('business_id', $clinica->id)->where('activo', true)->first();
             BusinessUserRole::create([
-                'user_id' => $users[5]->id,
+                'user_id' => $users[$managerEmails[1]]->id,
                 'business_id' => $clinica->id,
                 'role_id' => $roleManager->id,
                 'location_id' => $clinicaLocation?->id,
-                'assigned_by' => $users[1]->id,
+                'assigned_by' => $assignedByAdmin,
                 'asignado_el' => now()->subDays(rand(15, 45)),
             ]);
             $assignedCount++;
         }
 
-        // Asignar NEGOCIO_STAFF a empleados (usuarios 7-10)
+        // Asignar NEGOCIO_STAFF a empleados
         $taller = $businesses->where('nombre', 'Taller Mecánico Rodríguez')->first();
         if ($taller) {
             BusinessUserRole::create([
-                'user_id' => $users[6]->id,
+                'user_id' => $users[$staffEmails[0]]->id,
                 'business_id' => $taller->id,
                 'role_id' => $roleStaff->id,
-                'assigned_by' => $users[2]->id,
+                'assigned_by' => $assignedByAdmin,
                 'asignado_el' => now()->subDays(rand(5, 30)),
             ]);
             $assignedCount++;
 
             BusinessUserRole::create([
-                'user_id' => $users[7]->id,
+                'user_id' => $users[$staffEmails[1]]->id,
                 'business_id' => $taller->id,
                 'role_id' => $roleStaff->id,
-                'assigned_by' => $users[2]->id,
+                'assigned_by' => $assignedByAdmin,
                 'asignado_el' => now()->subDays(rand(5, 30)),
             ]);
             $assignedCount++;
@@ -92,19 +102,19 @@ class BusinessUserRoleSeeder extends Seeder
         $spa = $businesses->where('nombre', 'Spa Relax Total')->first();
         if ($spa) {
             BusinessUserRole::create([
-                'user_id' => $users[8]->id,
+                'user_id' => $users[$staffEmails[2]]->id,
                 'business_id' => $spa->id,
                 'role_id' => $roleStaff->id,
-                'assigned_by' => $users[3]->id,
+                'assigned_by' => $assignedByAdmin,
                 'asignado_el' => now()->subDays(rand(5, 30)),
             ]);
             $assignedCount++;
 
             BusinessUserRole::create([
-                'user_id' => $users[9]->id,
+                'user_id' => $users[$staffEmails[3]]->id,
                 'business_id' => $spa->id,
                 'role_id' => $roleStaff->id,
-                'assigned_by' => $users[3]->id,
+                'assigned_by' => $assignedByAdmin,
                 'asignado_el' => now()->subDays(rand(5, 30)),
             ]);
             $assignedCount++;

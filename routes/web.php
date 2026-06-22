@@ -116,10 +116,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             return redirect()->route('admin.dashboard');
         }
 
-        $userRole = $user->businessRoles()
-            ->where('business_id', $user->current_business_id)
-            ->with('role')
-            ->first()?->role?->nombre ?? 'USUARIO_FINAL';
+        $businessRoleQuery = $user->businessRoles()->with('role');
+        if (! empty($user->current_business_id)) {
+            $businessRoleQuery->where('business_id', $user->current_business_id);
+        }
+
+        $userRole = $businessRoleQuery->first()?->role?->nombre ?? 'USUARIO_FINAL';
 
         if ($userRole === 'NEGOCIO_ADMIN') {
             return redirect()->route('business.admin.dashboard');
@@ -133,7 +135,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             return redirect()->route('business.staff.dashboard');
         }
 
-        return redirect()->route('business.dashboard');
+        return redirect()->route('my.appointments');
     })->name('dashboard');
 
     // Rutas de NEGOCIO_ADMIN (panel de negocio)
