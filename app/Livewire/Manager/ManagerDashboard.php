@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Manager;
 
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Models\Appointment;
 use App\Models\BusinessLocation;
@@ -12,7 +13,12 @@ use Livewire\Component;
 
 class ManagerDashboard extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
+
+    public function boot(): void
+    {
+        $this->authorizeRoles('NEGOCIO_MANAGER');
+    }
 
     public $selectedPeriod = 'week';
 

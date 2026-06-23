@@ -65,14 +65,15 @@ class ReportsApiTest extends TestCase
 
     public function test_get_dashboard_metrics_requires_authentication()
     {
+        // Usuario sin ningún rol de negocio: bloqueado por el middleware role:
+        // antes de llegar al controlador (403), no por falta de negocio activo (404).
         Sanctum::actingAs(User::factory()->create([
             'current_business_id' => null,
         ]));
 
         $response = $this->getJson('/api/v1/business/dashboard');
 
-        $response->assertStatus(404)
-            ->assertJson(['message' => 'No se encontró negocio activo']);
+        $response->assertStatus(403);
     }
 
     public function test_get_dashboard_metrics_returns_structure()

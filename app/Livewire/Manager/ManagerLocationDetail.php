@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Manager;
 
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Models\BusinessLocation;
 use App\Models\ScheduleException;
@@ -11,7 +12,7 @@ use Livewire\Component;
 
 class ManagerLocationDetail extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
 
     public $location;
     public $scheduleTemplates = [];
@@ -23,6 +24,11 @@ class ManagerLocationDetail extends Component
         'direccion' => '',
         'telefono' => '',
     ];
+
+    public function boot(): void
+    {
+        $this->authorizeRoles('NEGOCIO_MANAGER');
+    }
 
     public function mount()
     {

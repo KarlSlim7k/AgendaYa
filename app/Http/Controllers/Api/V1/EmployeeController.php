@@ -20,7 +20,7 @@ class EmployeeController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $this->authorize('empleado.read');
+        $this->authorize('viewAny', Employee::class);
 
         $employees = Employee::query()
             ->when($request->estado, fn($q) => $q->where('estado', $request->estado))
@@ -38,6 +38,8 @@ class EmployeeController extends Controller
      */
     public function store(StoreEmployeeRequest $request): JsonResponse
     {
+        $this->authorize('create', Employee::class);
+
         $employee = DB::transaction(function () use ($request) {
             $data = $request->validated();
             $serviceIds = $data['service_ids'];
@@ -64,12 +66,7 @@ class EmployeeController extends Controller
      */
     public function show(Employee $employee): EmployeeResource
     {
-        $this->authorize('empleado.read');
-
-        // Verificar pertenencia al tenant
-        if ($employee->business_id !== auth()->user()->current_business_id) {
-            abort(403, 'No autorizado para acceder a este recurso');
-        }
+        $this->authorize('view', $employee);
 
         $employee->load('services:id,nombre,precio,duracion_minutos');
 
@@ -81,10 +78,7 @@ class EmployeeController extends Controller
      */
     public function update(UpdateEmployeeRequest $request, Employee $employee): EmployeeResource
     {
-        // Verificar pertenencia al tenant
-        if ($employee->business_id !== auth()->user()->current_business_id) {
-            abort(403, 'No autorizado para modificar este recurso');
-        }
+        $this->authorize('update', $employee);
 
         DB::transaction(function () use ($request, $employee) {
             $data = $request->validated();
@@ -108,12 +102,7 @@ class EmployeeController extends Controller
      */
     public function destroy(Employee $employee): JsonResponse
     {
-        $this->authorize('empleado.delete');
-
-        // Verificar pertenencia al tenant
-        if ($employee->business_id !== auth()->user()->current_business_id) {
-            abort(403, 'No autorizado para eliminar este recurso');
-        }
+        $this->authorize('delete', $employee);
 
         // Verificar si tiene citas futuras (cuando exista la tabla appointments)
         // TODO: Agregar validación de citas futuras
@@ -127,7 +116,7 @@ class EmployeeController extends Controller
 
     public function exportEmployees(Request $request): StreamedResponse
     {
-        $this->authorize('empleado.read');
+        $this->authorize('viewAny', Employee::class);
 
         $employees = Employee::query()
             ->when($request->estado, fn($q) => $q->where('estado', $request->estado))

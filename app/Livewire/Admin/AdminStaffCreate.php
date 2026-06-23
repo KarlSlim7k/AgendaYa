@@ -4,12 +4,18 @@ namespace App\Livewire\Admin;
 
 use App\Models\BusinessLocation;
 use App\Services\StaffManagementService;
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use Livewire\Component;
 
 class AdminStaffCreate extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
+
+    public function boot(): void
+    {
+        $this->authorizeRoles('NEGOCIO_ADMIN');
+    }
 
     public string $nombre = '';
     public string $email = '';

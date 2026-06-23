@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Staff;
 
+use App\Rules\MexicoPhoneRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CreateStaffRequest extends FormRequest
@@ -17,7 +18,7 @@ class CreateStaffRequest extends FormRequest
         return [
             'nombre' => 'required|string|min:3|max:100',
             'email' => 'required|email|max:255',
-            'telefono' => 'nullable|string|max:20',
+            'telefono' => ['nullable', 'string', new MexicoPhoneRule],
         ];
     }
 }

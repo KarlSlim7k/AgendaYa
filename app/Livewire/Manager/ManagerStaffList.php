@@ -4,19 +4,25 @@ namespace App\Livewire\Manager;
 
 use App\Models\Role;
 use App\Services\StaffManagementService;
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Support\ColumnResolver;
 use Livewire\Component;
 
 class ManagerStaffList extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
 
     public $search = '';
     public $availableRoles = [];
 
     protected $sectionLabel = 'Usuarios de Sucursal';
     protected $pageTitle = 'Usuarios';
+
+    public function boot(): void
+    {
+        $this->authorizeRoles('NEGOCIO_MANAGER');
+    }
 
     public function mount()
     {

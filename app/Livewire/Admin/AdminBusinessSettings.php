@@ -2,12 +2,18 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use Livewire\Component;
 
 class AdminBusinessSettings extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
+
+    public function boot(): void
+    {
+        $this->authorizeRoles('NEGOCIO_ADMIN');
+    }
 
     public array $form = [
         'booking' => [

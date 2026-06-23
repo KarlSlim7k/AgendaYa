@@ -126,6 +126,31 @@ class TenantIsolationTest extends TestCase
         $this->assertCount(2, $appointments);
     }
 
+    public function test_business_user_without_current_business_id_sees_no_tenant_data(): void
+    {
+        // Usuario con rol de negocio (NEGOCIO_ADMIN) pero current_business_id vacío
+        // (sesión inconsistente). El Global Scope debe vaciar el resultado en vez
+        // de dejarlo sin filtrar (lo que filtraría todos los tenants).
+        $admin = $this->createAdminUser($this->businessA);
+        $admin->current_business_id = null;
+        $admin->save();
+
+        Service::factory()->create(['business_id' => $this->businessA->id]);
+        Service::factory()->create(['business_id' => $this->businessB->id]);
+        Employee::factory()->create([
+            'business_id' => $this->businessA->id,
+            'location_id' => $this->locationA1->id,
+        ]);
+        BusinessLocation::factory()->create(['business_id' => $this->businessA->id]);
+
+        $this->actingAs($admin->refresh());
+
+        $this->assertCount(0, Service::all());
+        $this->assertCount(0, Employee::all());
+        $this->assertCount(0, BusinessLocation::all());
+        $this->assertCount(0, Appointment::all());
+    }
+
     public function test_platform_admin_bypasses_tenant_isolation(): void
     {
         $platformAdmin = User::factory()->create([

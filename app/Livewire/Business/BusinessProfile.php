@@ -4,6 +4,7 @@ namespace App\Livewire\Business;
 
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Models\Business;
+use App\Rules\MexicoPhoneRule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -27,7 +28,7 @@ class BusinessProfile extends Component
             'nombre' => 'required|string|max:100',
             'razon_social' => 'nullable|string|max:200',
             'rfc' => 'nullable|string|max:13|regex:/^[A-Z&Ñ]{3,4}[0-9]{6}[A-Z0-9]{3}$/',
-            'telefono' => 'required|string|max:20',
+            'telefono' => ['required', 'string', 'max:20', new MexicoPhoneRule],
             'email' => 'required|email|max:100',
             'categoria' => 'required|string|in:peluqueria,clinica,taller,spa,consultorio,gimnasio,restaurante,otro',
             'descripcion' => 'nullable|string|max:1000',

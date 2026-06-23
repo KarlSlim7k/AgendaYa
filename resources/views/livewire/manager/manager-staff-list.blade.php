@@ -28,8 +28,8 @@
     </div>
 
     <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Buscar</label>
-        <input type="text" wire:model.live="search" placeholder="Nombre o email..."
+        <label for="mstaff-search" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Buscar</label>
+        <input type="text" id="mstaff-search" wire:model.live="search" placeholder="Nombre o email..."
                class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
         <div wire:loading class="mt-2">
             <p class="text-xs text-slate-500">Buscando...</p>

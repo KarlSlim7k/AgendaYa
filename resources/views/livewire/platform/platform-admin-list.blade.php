@@ -28,8 +28,8 @@
     </div>
 
     <div class="rounded-xl border border-slate-700 bg-slate-800/50 p-4">
-        <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Buscar</label>
-        <input type="text" wire:model.live="search" placeholder="Nombre o email..."
+        <label for="padmin-search" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Buscar</label>
+        <input type="text" id="padmin-search" wire:model.live="search" placeholder="Nombre o email..."
                class="w-full rounded-lg border border-slate-600 bg-slate-900/60 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
     </div>
 

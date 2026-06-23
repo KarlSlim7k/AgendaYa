@@ -21,8 +21,6 @@ class ScheduleController extends Controller
      */
     public function indexTemplates(BusinessLocation $location): AnonymousResourceCollection
     {
-        // TODO: Implement RBAC Gate - $this->authorize('sucursal.read');
-
         // Verificar pertenencia al tenant
         if ($location->business_id !== auth()->user()->current_business_id) {
             abort(403, 'No autorizado para acceder a este recurso');
@@ -68,8 +66,6 @@ class ScheduleController extends Controller
      */
     public function updateTemplate(Request $request, ScheduleTemplate $template): ScheduleTemplateResource
     {
-        // TODO: Implement RBAC Gate - $this->authorize('sucursal.update');
-
         // Verificar pertenencia al tenant a través de location
         if ($template->businessLocation->business_id !== auth()->user()->current_business_id) {
             abort(403, 'No autorizado para modificar este recurso');
@@ -91,8 +87,6 @@ class ScheduleController extends Controller
      */
     public function indexExceptions(Request $request, BusinessLocation $location): AnonymousResourceCollection
     {
-        // TODO: Implement RBAC Gate - $this->authorize('sucursal.read');
-
         // Verificar pertenencia al tenant
         if ($location->business_id !== auth()->user()->current_business_id) {
             abort(403, 'No autorizado para acceder a este recurso');
@@ -134,8 +128,6 @@ class ScheduleController extends Controller
      */
     public function destroyException(ScheduleException $exception): JsonResponse
     {
-        // TODO: Implement RBAC Gate - $this->authorize('sucursal.update');
-
         // Verificar pertenencia al tenant a través de location
         if ($exception->businessLocation->business_id !== auth()->user()->current_business_id) {
             abort(403, 'No autorizado para eliminar este recurso');

@@ -27,13 +27,18 @@ class TenantIsolation
             $routeParameters = $request->route()->parameters();
 
             foreach ($routeParameters as $parameter) {
-                if (is_object($parameter) && property_exists($parameter, 'business_id')) {
-                    if ($parameter->business_id !== $user->current_business_id) {
-                        abort(403, 'No tienes acceso a este recurso. El recurso no pertenece a tu negocio.');
-                    }
+                if (! is_object($parameter)) {
+                    continue;
                 }
 
-                if (is_object($parameter) && property_exists($parameter, 'location_id') && $parameter->location_id !== null) {
+                // isset(), no property_exists(): los atributos de Eloquent son
+                // mágicos (via __get/__isset), no propiedades PHP declaradas;
+                // property_exists() siempre da false y dejaba este check muerto.
+                if (isset($parameter->business_id) && $parameter->business_id != $user->current_business_id) {
+                    abort(403, 'No tienes acceso a este recurso. El recurso no pertenece a tu negocio.');
+                }
+
+                if (isset($parameter->location_id)) {
                     if ($user->hasRoleInBusiness('NEGOCIO_MANAGER', $user->current_business_id) && $user->current_location_id) {
                         if ($parameter->location_id != $user->current_location_id) {
                             abort(403, 'No tienes acceso a este recurso. El recurso no pertenece a tu sucursal.');
@@ -41,7 +46,7 @@ class TenantIsolation
                     }
                 }
 
-                if (is_object($parameter) && property_exists($parameter, 'business_location_id') && $parameter->business_location_id !== null) {
+                if (isset($parameter->business_location_id)) {
                     if ($user->hasRoleInBusiness('NEGOCIO_MANAGER', $user->current_business_id) && $user->current_location_id) {
                         if ($parameter->business_location_id != $user->current_location_id) {
                             abort(403, 'No tienes acceso a este recurso. El recurso no pertenece a tu sucursal.');

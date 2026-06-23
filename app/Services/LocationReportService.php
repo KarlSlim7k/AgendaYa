@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Appointment;
 use App\Models\Employee;
+use App\Models\Scopes\TenantScope;
 use App\Models\Service;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -53,7 +54,7 @@ class LocationReportService
         ?Carbon $fechaInicio = null,
         ?Carbon $fechaFin = null
     ): array {
-        $query = Appointment::withoutGlobalScope('business')
+        $query = Appointment::withoutGlobalScope(TenantScope::class)
             ->where('appointments.business_id', $businessId)
             ->where('appointments.business_location_id', $locationId)
             ->where('appointments.estado', 'completed');
@@ -68,7 +69,7 @@ class LocationReportService
 
         $byService = (clone $query)
             ->joinSub(
-                \App\Models\Service::withoutGlobalScope('business')
+                \App\Models\Service::withoutGlobalScope(TenantScope::class)
                     ->select('id', 'nombre', 'precio', 'business_id')
                     ->where('business_id', $businessId),
                 'services',
@@ -100,7 +101,7 @@ class LocationReportService
 
         $byEmployee = (clone $query)
             ->joinSub(
-                Employee::withoutGlobalScope('business')
+                Employee::withoutGlobalScope(TenantScope::class)
                     ->select('id', 'nombre', 'business_id')
                     ->where('business_id', $businessId),
                 'employees',
@@ -110,7 +111,7 @@ class LocationReportService
                 }
             )
             ->joinSub(
-                \App\Models\Service::withoutGlobalScope('business')
+                \App\Models\Service::withoutGlobalScope(TenantScope::class)
                     ->select('id', 'nombre', 'precio', 'business_id')
                     ->where('business_id', $businessId),
                 'services',
@@ -150,7 +151,7 @@ class LocationReportService
         ?Carbon $fechaInicio = null,
         ?Carbon $fechaFin = null
     ): array {
-        $employees = Employee::withoutGlobalScope('business')
+        $employees = Employee::withoutGlobalScope(TenantScope::class)
             ->where('business_id', $businessId)
             ->where('location_id', $locationId)
             ->get();
@@ -584,12 +585,12 @@ class LocationReportService
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth = Carbon::now()->endOfMonth();
 
-        return Appointment::withoutGlobalScope('business')
+        return Appointment::withoutGlobalScope(TenantScope::class)
             ->where('appointments.business_id', $businessId)
             ->where('appointments.business_location_id', $locationId)
             ->whereBetween('appointments.fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->joinSub(
-                Service::withoutGlobalScope('business')
+                Service::withoutGlobalScope(TenantScope::class)
                     ->select('id', 'nombre', 'precio', 'business_id')
                     ->where('business_id', $businessId),
                 'services',
@@ -624,7 +625,7 @@ class LocationReportService
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth = Carbon::now()->endOfMonth();
 
-        $employees = Employee::withoutGlobalScope('business')
+        $employees = Employee::withoutGlobalScope(TenantScope::class)
             ->where('business_id', $businessId)
             ->where('location_id', $locationId)
             ->get();

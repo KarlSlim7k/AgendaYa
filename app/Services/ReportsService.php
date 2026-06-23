@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Appointment;
 use App\Models\Business;
 use App\Models\Employee;
+use App\Models\Scopes\TenantScope;
 use App\Models\Service;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -188,11 +189,11 @@ class ReportsService
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth = Carbon::now()->endOfMonth();
 
-        return Appointment::withoutGlobalScope('business')
+        return Appointment::withoutGlobalScope(TenantScope::class)
             ->where('appointments.business_id', $business->id)
             ->whereBetween('appointments.fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->joinSub(
-                \App\Models\Service::withoutGlobalScope('business')
+                \App\Models\Service::withoutGlobalScope(TenantScope::class)
                     ->select('id', 'nombre', 'precio', 'business_id'),
                 'services',
                 function ($join) use ($business) {
@@ -229,12 +230,12 @@ class ReportsService
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth = Carbon::now()->endOfMonth();
 
-        $topEmployee = Appointment::withoutGlobalScope('business')
+        $topEmployee = Appointment::withoutGlobalScope(TenantScope::class)
             ->where('appointments.business_id', $business->id)
             ->whereBetween('appointments.fecha_hora_inicio', [$startOfMonth, $endOfMonth])
             ->whereIn('appointments.estado', ['confirmed', 'completed'])
             ->joinSub(
-                \App\Models\Employee::withoutGlobalScope('business')
+                \App\Models\Employee::withoutGlobalScope(TenantScope::class)
                     ->select('id', 'nombre', 'business_id'),
                 'employees',
                 function ($join) use ($business) {

@@ -28,6 +28,7 @@
                     </div>
                     <label class="relative inline-flex cursor-pointer items-center">
                         <input type="checkbox" wire:click="toggle('{{ $card['key'] }}')"
+                               aria-label="{{ $card['label'] }}"
                                {{ $card['enabled'] ? 'checked' : '' }} class="peer sr-only">
                         <div class="h-6 w-11 rounded-full bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:bg-indigo-600 peer-checked:after:translate-x-full"></div>
                     </label>

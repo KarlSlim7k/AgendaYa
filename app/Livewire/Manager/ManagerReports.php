@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Manager;
 
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Models\Employee;
 use App\Models\Service;
@@ -11,7 +12,7 @@ use Livewire\Component;
 
 class ManagerReports extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
 
     public string $activeTab = 'appointments';
     public string $fechaInicio;
@@ -25,6 +26,8 @@ class ManagerReports extends Component
 
     public function boot(LocationReportService $reportService)
     {
+        $this->authorizeRoles('NEGOCIO_MANAGER');
+
         $this->reportService = $reportService;
     }
 

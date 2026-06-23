@@ -6,19 +6,25 @@ use App\Models\BusinessLocation;
 use App\Models\BusinessUserRole;
 use App\Models\Role;
 use App\Services\StaffManagementService;
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Support\ColumnResolver;
 use Livewire\Component;
 
 class AdminStaffList extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
 
     public string $search = '';
     public array $availableRoles = [];
 
     protected $sectionLabel = 'Staff Management';
     protected $pageTitle = 'Staff Management';
+
+    public function boot(): void
+    {
+        $this->authorizeRoles('NEGOCIO_ADMIN');
+    }
 
     public function mount(): void
     {

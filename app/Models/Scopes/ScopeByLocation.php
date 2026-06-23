@@ -16,9 +16,29 @@ class ScopeByLocation implements Scope
             return;
         }
 
-        if ($user->current_location_id && $user->current_business_id && $user->hasRoleInBusiness('NEGOCIO_MANAGER', $user->current_business_id)) {
+        if ($user->current_location_id && $user->current_business_id && $this->userIsManager($user)) {
             $locationColumn = $model instanceof Appointment ? 'business_location_id' : 'location_id';
             $builder->where($locationColumn, $user->current_location_id);
         }
+    }
+
+    /**
+     * Memoizado por request: este scope se evalúa en cada query de
+     * Appointment/Employee, pero el rol del usuario no cambia a mitad de
+     * request. Se cachea en el contenedor (no en una propiedad static) para
+     * que se reinicie solo entre requests/tests, no se quede pegado.
+     */
+    private function userIsManager($user): bool
+    {
+        $cacheKey = "scope-by-location.is-manager.{$user->id}.{$user->current_business_id}";
+
+        if (app()->bound($cacheKey)) {
+            return app($cacheKey);
+        }
+
+        return app()->instance(
+            $cacheKey,
+            $user->hasRoleInBusiness('NEGOCIO_MANAGER', $user->current_business_id)
+        );
     }
 }

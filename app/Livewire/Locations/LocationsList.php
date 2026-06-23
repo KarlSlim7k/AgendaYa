@@ -4,6 +4,8 @@ namespace App\Livewire\Locations;
 
 use App\Livewire\Concerns\UsesBusinessLayout;
 use App\Models\BusinessLocation;
+use App\Rules\MexicoPhoneRule;
+use App\Rules\MexicoPostalCodeRule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -28,16 +30,19 @@ class LocationsList extends Component
     public $descripcion;
     public $activo = true;
 
-    protected $rules = [
-        'nombre' => 'required|string|max:100',
-        'direccion' => 'required|string|max:200',
-        'ciudad' => 'required|string|max:100',
-        'estado' => 'required|string|max:100',
-        'codigo_postal' => 'required|string|max:10',
-        'telefono' => 'nullable|string|max:20',
-        'email' => 'nullable|email|max:100',
-        'descripcion' => 'nullable|string|max:500',
-    ];
+    protected function rules(): array
+    {
+        return [
+            'nombre' => 'required|string|max:100',
+            'direccion' => 'required|string|max:200',
+            'ciudad' => 'required|string|max:100',
+            'estado' => 'required|string|max:100',
+            'codigo_postal' => ['required', 'string', new MexicoPostalCodeRule],
+            'telefono' => ['nullable', 'string', new MexicoPhoneRule],
+            'email' => 'nullable|email|max:100',
+            'descripcion' => 'nullable|string|max:500',
+        ];
+    }
 
     public function mount()
     {

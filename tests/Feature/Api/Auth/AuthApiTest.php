@@ -34,6 +34,36 @@ class AuthApiTest extends TestCase
     }
 
     /** @test */
+    public function registro_falla_con_telefono_de_lada_inexistente()
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Juan Pérez',
+            'email' => 'juan@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'telefono' => '+521234567890',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['telefono']);
+    }
+
+    /** @test */
+    public function registro_falla_con_telefono_sin_prefijo_de_pais()
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Juan Pérez',
+            'email' => 'juan@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'telefono' => '5512345678',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['telefono']);
+    }
+
+    /** @test */
     public function registro_falla_con_email_duplicado()
     {
         User::factory()->create([
@@ -83,6 +113,7 @@ class AuthApiTest extends TestCase
     public function usuario_puede_hacer_login_con_credenciales_validas()
     {
         $user = User::factory()->create([
+            'nombre' => 'Juan Pérez',
             'email' => 'juan@example.com',
             'password' => bcrypt('password123'),
         ]);
@@ -97,7 +128,8 @@ class AuthApiTest extends TestCase
                 'message',
                 'user' => ['id', 'name', 'email', 'telefono'],
                 'token',
-            ]);
+            ])
+            ->assertJsonPath('user.name', 'Juan Pérez');
 
         // Verificar que el token fue creado
         $this->assertCount(1, $user->fresh()->tokens);
@@ -183,5 +215,41 @@ class AuthApiTest extends TestCase
                     'email' => $user->email,
                 ],
             ]);
+    }
+
+    /** @test */
+    public function token_expira_segun_config_sanctum()
+    {
+        config(['sanctum.expiration' => 60]); // 1 hora
+
+        $user = User::factory()->create();
+        $token = $user->createToken('mobile-app')->plainTextToken;
+
+        $this->travel(2)->hours();
+
+        $response = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/v1/user/profile');
+
+        $response->assertStatus(401);
+    }
+
+    /** @test */
+    public function login_se_limita_a_6_intentos_por_minuto()
+    {
+        $user = User::factory()->create();
+
+        for ($i = 0; $i < 6; $i++) {
+            $this->postJson('/api/v1/auth/login', [
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ])->assertStatus(422);
+        }
+
+        $response = $this->postJson('/api/v1/auth/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ]);
+
+        $response->assertStatus(429);
     }
 }

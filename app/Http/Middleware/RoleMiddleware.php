@@ -26,15 +26,21 @@ class RoleMiddleware
             return $next($request);
         }
 
-        $rolesTablesAvailable = Schema::hasTable('business_user_roles') && Schema::hasTable('roles');
+        // Cada Schema::has*() se resuelve una sola vez por request (antes algunos,
+        // como business_user_roles.deleted_at, se repetían hasta 4 veces).
+        $rolesTableExists = Schema::hasTable('roles');
+        $rolesTablesAvailable = Schema::hasTable('business_user_roles') && $rolesTableExists;
+
         $roleNameColumn = null;
-        if (Schema::hasTable('roles')) {
+        if ($rolesTableExists) {
             if (Schema::hasColumn('roles', 'nombre')) {
                 $roleNameColumn = 'nombre';
             } elseif (Schema::hasColumn('roles', 'name')) {
                 $roleNameColumn = 'name';
             }
         }
+
+        $burHasDeletedAt = $rolesTablesAvailable && Schema::hasColumn('business_user_roles', 'deleted_at');
 
         $hasRoleInContext = false;
         if ($rolesTablesAvailable && $roleNameColumn !== null) {
@@ -68,7 +74,7 @@ class RoleMiddleware
                         ->where('bur.user_id', $user->id)
                         ->whereIn('r.'.$roleNameColumn, $roleNames)
                         ->whereNotNull('bur.business_id')
-                        ->when(Schema::hasColumn('business_user_roles', 'deleted_at'), fn ($q) => $q->whereNull('bur.deleted_at'))
+                        ->when($burHasDeletedAt, fn ($q) => $q->whereNull('bur.deleted_at'))
                         ->select('bur.business_id')
                         ->first();
 
@@ -100,7 +106,7 @@ class RoleMiddleware
                 ->whereIn('r.'.$roleNameColumn, $roleNames)
                 ->whereNotNull('bur.business_id');
 
-            if (Schema::hasColumn('business_user_roles', 'deleted_at')) {
+            if ($burHasDeletedAt) {
                 $contextQuery->whereNull('bur.deleted_at');
             }
 
@@ -124,7 +130,7 @@ class RoleMiddleware
                         ->where('bur.user_id', $user->id)
                         ->where('r.'.$roleNameColumn, 'NEGOCIO_MANAGER')
                         ->where('bur.business_id', $effectiveBusinessId)
-                        ->when(Schema::hasColumn('business_user_roles', 'deleted_at'), fn ($q) => $q->whereNull('bur.deleted_at'))
+                        ->when($burHasDeletedAt, fn ($q) => $q->whereNull('bur.deleted_at'))
                         ->whereNotNull('bur.location_id')
                         ->select('bur.location_id')
                         ->first();
@@ -152,7 +158,7 @@ class RoleMiddleware
                     ->where('bur.user_id', $user->id)
                     ->where('r.'.$roleNameColumn, 'PLATAFORMA_ADMIN');
 
-                if (Schema::hasColumn('business_user_roles', 'deleted_at')) {
+                if ($burHasDeletedAt) {
                     $platformRoleQuery->whereNull('bur.deleted_at');
                 }
 

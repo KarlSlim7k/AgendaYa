@@ -4,6 +4,7 @@ namespace App\Livewire\Platform;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 
@@ -13,6 +14,11 @@ class PlatformAdminCreate extends Component
     public string $email = '';
     public string $password = '';
     public string $passwordConfirmation = '';
+
+    public function boot(): void
+    {
+        abort_unless(Gate::allows('platform-admin'), 403);
+    }
 
     protected function rules(): array
     {

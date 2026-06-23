@@ -28,8 +28,8 @@
     </div>
 
     <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Buscar</label>
-        <input type="text" wire:model.live="search" placeholder="Nombre o email..."
+        <label for="astaff-search" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Buscar</label>
+        <input type="text" id="astaff-search" wire:model.live="search" placeholder="Nombre o email..."
                class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
     </div>
 
@@ -67,6 +67,7 @@
                             </td>
                             <td class="px-6 py-4">
                                 <select wire:change="changeRole({{ $member->id }}, $event.target.value)"
+                                        aria-label="Cambiar rol de {{ $member->user?->nombre ?? 'usuario' }}"
                                         class="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-xs text-white focus:border-emerald-500 focus:outline-none">
                                     @foreach($availableRoles as $role)
                                         <option value="{{ $role['id'] }}" {{ $member->role_id === $role['id'] ? 'selected' : '' }}>

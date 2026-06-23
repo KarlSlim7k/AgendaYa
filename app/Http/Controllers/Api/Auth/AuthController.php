@@ -75,7 +75,7 @@ class AuthController extends Controller
             'message' => 'Login exitoso',
             'user' => [
                 'id' => $user->id,
-                'name' => $user->name,
+                'name' => $user->nombre,
                 'email' => $user->email,
                 'telefono' => $user->telefono,
             ],

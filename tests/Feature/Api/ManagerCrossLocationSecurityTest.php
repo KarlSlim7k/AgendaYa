@@ -180,7 +180,7 @@ class ManagerCrossLocationSecurityTest extends TestCase
         $response = $this->postJson('/api/v1/manager/staff', [
             'nombre'   => 'Staff Prueba',
             'email'    => 'staff.prueba@test.com',
-            'telefono' => '+521234567890',
+            'telefono' => '+525512345678',
         ]);
 
         $response->assertStatus(201);

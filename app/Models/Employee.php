@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\ScopeByLocation;
+use App\Models\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,12 +37,7 @@ class Employee extends Model
      */
     protected static function booted(): void
     {
-        static::addGlobalScope('business', function (Builder $builder) {
-            if (auth()->check() && auth()->user()->current_business_id) {
-                $builder->where('business_id', auth()->user()->current_business_id);
-            }
-        });
-
+        static::addGlobalScope(new TenantScope);
         static::addGlobalScope(new ScopeByLocation());
     }
 

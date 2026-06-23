@@ -54,6 +54,12 @@ class BusinessUserRole extends Model
      * The "booted" method of the model.
      *
      * Aplica Global Scope para filtrar por business_id del usuario actual.
+     *
+     * A diferencia de Service/Employee/Appointment/BusinessLocation, este modelo
+     * NO usa TenantScope (que vacía el resultado si current_business_id es null):
+     * business_user_roles es la tabla que se consulta para DESCUBRIR el negocio
+     * del usuario antes de que current_business_id esté seteado (login, redirect
+     * de /dashboard). Endurecerla rompería ese bootstrapping.
      */
     protected static function booted(): void
     {

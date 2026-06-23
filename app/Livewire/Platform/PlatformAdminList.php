@@ -4,11 +4,17 @@ namespace App\Livewire\Platform;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 class PlatformAdminList extends Component
 {
     public string $search = '';
+
+    public function boot(): void
+    {
+        abort_unless(Gate::allows('platform-admin'), 403);
+    }
 
     public function removeAdmin(int $userId): void
     {

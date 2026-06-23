@@ -27,22 +27,22 @@
                 @if($editMode)
                     <form wire:submit="save" class="space-y-4">
                         <div>
-                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-slate-500">Nombre</label>
-                            <input type="text" wire:model="form.nombre"
+                            <label for="location-nombre" class="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-slate-500">Nombre</label>
+                            <input type="text" id="location-nombre" wire:model="form.nombre"
                                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 focus:outline-none">
                             @error('form.nombre') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-slate-500">Direccion</label>
-                            <input type="text" wire:model="form.direccion"
+                            <label for="location-direccion" class="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-slate-500">Direccion</label>
+                            <input type="text" id="location-direccion" wire:model="form.direccion"
                                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 focus:outline-none">
                             @error('form.direccion') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-slate-500">Telefono</label>
-                            <input type="text" wire:model="form.telefono"
+                            <label for="location-telefono" class="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-slate-500">Telefono</label>
+                            <input type="text" id="location-telefono" wire:model="form.telefono"
                                    class="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 focus:outline-none">
                             @error('form.telefono') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                         </div>

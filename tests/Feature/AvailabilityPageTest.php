@@ -318,4 +318,13 @@ class AvailabilityPageTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['fecha_inicio']);
     }
+
+    public function test_businesses_endpoint_is_throttled(): void
+    {
+        for ($i = 0; $i < 30; $i++) {
+            $this->getJson('/api/v1/public/availability/businesses')->assertOk();
+        }
+
+        $this->getJson('/api/v1/public/availability/businesses')->assertStatus(429);
+    }
 }

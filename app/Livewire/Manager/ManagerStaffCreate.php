@@ -3,12 +3,13 @@
 namespace App\Livewire\Manager;
 
 use App\Services\StaffManagementService;
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use Livewire\Component;
 
 class ManagerStaffCreate extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
 
     public $nombre = '';
     public $email = '';
@@ -16,6 +17,11 @@ class ManagerStaffCreate extends Component
 
     protected $sectionLabel = 'Usuarios de Sucursal';
     protected $pageTitle = 'Nuevo Usuario';
+
+    public function boot(): void
+    {
+        $this->authorizeRoles('NEGOCIO_MANAGER');
+    }
 
     protected $rules = [
         'nombre' => 'required|string|min:3|max:100',

@@ -19,19 +19,19 @@
         <h3 class="mb-4 text-xs font-bold uppercase tracking-widest text-slate-500">Filtros</h3>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Fecha Inicio</label>
-                <input type="date" wire:model.live="fechaInicio"
+                <label for="mreport-fecha-inicio" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Fecha Inicio</label>
+                <input type="date" id="mreport-fecha-inicio" wire:model.live="fechaInicio"
                        class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 [color-scheme:dark]">
             </div>
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Fecha Fin</label>
-                <input type="date" wire:model.live="fechaFin"
+                <label for="mreport-fecha-fin" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Fecha Fin</label>
+                <input type="date" id="mreport-fecha-fin" wire:model.live="fechaFin"
                        class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 [color-scheme:dark]">
             </div>
             @if($activeTab === 'appointments')
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Servicio</label>
-                    <select wire:model.live="serviceId"
+                    <label for="mreport-service-id" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Servicio</label>
+                    <select id="mreport-service-id" wire:model.live="serviceId"
                             class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                         <option value="" class="bg-slate-900">Todos los servicios</option>
                         @foreach($services as $service)
@@ -40,8 +40,8 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Empleado</label>
-                    <select wire:model.live="employeeId"
+                    <label for="mreport-employee-id" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Empleado</label>
+                    <select id="mreport-employee-id" wire:model.live="employeeId"
                             class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                         <option value="" class="bg-slate-900">Todos los empleados</option>
                         @foreach($employees as $employee)
@@ -50,8 +50,8 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Estado</label>
-                    <select wire:model.live="estado"
+                    <label for="mreport-estado" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Estado</label>
+                    <select id="mreport-estado" wire:model.live="estado"
                             class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                         <option value="" class="bg-slate-900">Todos los estados</option>
                         <option value="pending" class="bg-slate-900">Pendiente</option>

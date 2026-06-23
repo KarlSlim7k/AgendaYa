@@ -8,6 +8,7 @@ use App\Models\BusinessLocation;
 use App\Models\ScheduleTemplate;
 use App\Models\Service;
 use App\Services\AvailabilityService;
+use App\Services\CacheService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,45 +34,48 @@ class AvailabilityController extends Controller
      */
     public function businesses(Request $request): JsonResponse
     {
-        $businesses = Business::query()
-            ->where('estado', 'approved')
-            ->whereHas('services', fn($q) => $q->where('activo', true))
-            ->whereHas('activeLocations')
-            ->with([
-                'activeLocations',
-                'services' => fn($q) => $q->where('activo', true)->orderBy('nombre'),
-            ])
-            ->withCount([
-                'services as services_count' => fn($q) => $q->where('activo', true),
-                'activeLocations as active_locations_count',
-            ])
-            ->orderBy('nombre')
-            ->get();
+        $data = CacheService::remember('public.availability.businesses', 60, function () {
+            $businesses = Business::query()
+                ->where('estado', 'approved')
+                ->whereHas('services', fn($q) => $q->where('activo', true))
+                ->whereHas('activeLocations')
+                ->with([
+                    'activeLocations',
+                    'services' => fn($q) => $q->where('activo', true)->orderBy('nombre'),
+                ])
+                ->withCount([
+                    'services as services_count' => fn($q) => $q->where('activo', true),
+                    'activeLocations as active_locations_count',
+                ])
+                ->orderBy('nombre')
+                ->limit(100)
+                ->get();
 
-        $data = $businesses->map(function (Business $business) {
-            $firstLocation = $business->activeLocations->first();
-            return [
-                'id' => $business->id,
-                'slug' => $business->slug,
-                'nombre' => $business->nombre,
-                'categoria' => $business->categoria,
-                'logo_url' => $business->logo_url,
-                'ciudad' => $firstLocation?->ciudad,
-                'servicios' => $business->services->map(fn(Service $s) => [
-                    'id' => $s->id,
-                    'nombre' => $s->nombre,
-                    'duracion_minutos' => $s->duracion_minutos,
-                    'precio' => (float) $s->precio,
-                    'precio_formato' => '$' . number_format((float) $s->precio, 2),
-                ])->values(),
-                'sucursales' => $business->activeLocations->map(fn(BusinessLocation $l) => [
-                    'id' => $l->id,
-                    'nombre' => $l->nombre,
-                    'ciudad' => $l->ciudad,
-                    'zona_horaria' => $l->zona_horaria,
-                ])->values(),
-            ];
-        })->values();
+            return $businesses->map(function (Business $business) {
+                $firstLocation = $business->activeLocations->first();
+                return [
+                    'id' => $business->id,
+                    'slug' => $business->slug,
+                    'nombre' => $business->nombre,
+                    'categoria' => $business->categoria,
+                    'logo_url' => $business->logo_url,
+                    'ciudad' => $firstLocation?->ciudad,
+                    'servicios' => $business->services->map(fn(Service $s) => [
+                        'id' => $s->id,
+                        'nombre' => $s->nombre,
+                        'duracion_minutos' => $s->duracion_minutos,
+                        'precio' => (float) $s->precio,
+                        'precio_formato' => '$' . number_format((float) $s->precio, 2),
+                    ])->values(),
+                    'sucursales' => $business->activeLocations->map(fn(BusinessLocation $l) => [
+                        'id' => $l->id,
+                        'nombre' => $l->nombre,
+                        'ciudad' => $l->ciudad,
+                        'zona_horaria' => $l->zona_horaria,
+                    ])->values(),
+                ];
+            })->values();
+        });
 
         return response()->json(['data' => $data]);
     }

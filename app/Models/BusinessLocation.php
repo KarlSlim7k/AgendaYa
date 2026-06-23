@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -76,11 +76,7 @@ class BusinessLocation extends Model
      */
     protected static function booted(): void
     {
-        static::addGlobalScope('business', function (Builder $builder) {
-            if (auth()->check() && auth()->user()->current_business_id) {
-                $builder->where('business_id', auth()->user()->current_business_id);
-            }
-        });
+        static::addGlobalScope(new TenantScope);
     }
 
     /**

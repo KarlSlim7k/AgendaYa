@@ -18,8 +18,10 @@ use Illuminate\Support\Facades\Route;
 // Rutas públicas
 Route::prefix('v1')->group(function () {
     // Autenticación móvil
-    Route::post('/auth/register', [AuthController::class, 'register']);
-    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::middleware('throttle:6,1')->group(function () {
+        Route::post('/auth/register', [AuthController::class, 'register']);
+        Route::post('/auth/login', [AuthController::class, 'login']);
+    });
     
     // Búsqueda de negocios (público)
     Route::get('/businesses', [BusinessController::class, 'index']);
@@ -33,7 +35,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/availability/slots', [AvailabilityController::class, 'slots']);
 
     // Discovery de disponibilidad (vista standalone /disponibilidad)
-    Route::prefix('public/availability')->group(function () {
+    Route::prefix('public/availability')->middleware('throttle:30,1')->group(function () {
         Route::get('businesses', [PublicAvailabilityController::class, 'businesses']);
         Route::get('summary', [PublicAvailabilityController::class, 'summary']);
         Route::get('day', [PublicAvailabilityController::class, 'day']);
@@ -100,8 +102,8 @@ Route::middleware('auth:sanctum')->group(function () {
             'destroy' => 'api.employees.destroy',
         ]);
 
-        // Horarios de sucursales
-        Route::prefix('locations/{location}')->group(function () {
+        // Horarios de sucursales (solo ADMIN/MANAGER - cambia disponibilidad de toda la sucursal)
+        Route::prefix('locations/{location}')->middleware('role:NEGOCIO_ADMIN,NEGOCIO_MANAGER')->group(function () {
             // Templates (horarios base)
             Route::get('/schedules', [ScheduleController::class, 'indexTemplates']);
             Route::post('/schedules', [ScheduleController::class, 'storeTemplate']);
@@ -111,9 +113,14 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/exceptions', [ScheduleController::class, 'storeException']);
         });
 
-        // Actualizar/eliminar templates y excepciones
-        Route::put('/schedules/{template}', [ScheduleController::class, 'updateTemplate']);
-        Route::delete('/exceptions/{exception}', [ScheduleController::class, 'destroyException']);
+        // Actualizar/eliminar templates y excepciones.
+        // tenant.isolation: ScheduleTemplate/ScheduleException no tienen Global Scope
+        // (solo se atan a business_location_id), así que es la única capa que evita
+        // que un NEGOCIO_MANAGER edite el horario de una sucursal que no es la suya.
+        Route::middleware(['role:NEGOCIO_ADMIN,NEGOCIO_MANAGER', 'tenant.isolation'])->group(function () {
+            Route::put('/schedules/{template}', [ScheduleController::class, 'updateTemplate']);
+            Route::delete('/exceptions/{exception}', [ScheduleController::class, 'destroyException']);
+        });
 
         // Manager - Staff
         Route::middleware('role:NEGOCIO_MANAGER')->prefix('manager')->group(function () {
@@ -137,20 +144,15 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/export/cancellations', [LocationReportsController::class, 'exportCancellations']);
         });
 
-        // Reportes y métricas
-        Route::prefix('business')->group(function () {
+        // Reportes y métricas (solo ADMIN/MANAGER - contiene PII de clientes)
+        Route::prefix('business')->middleware('role:NEGOCIO_ADMIN,NEGOCIO_MANAGER')->group(function () {
             Route::get('/dashboard', [ReportsController::class, 'dashboard']);
             Route::get('/reports/appointments', [ReportsController::class, 'appointments']);
             Route::get('/reports/services', [ReportsController::class, 'topServices']);
             Route::get('/reports/chart-data', [ReportsController::class, 'chartData']);
-            
-            // Bulk operations
-            Route::post('/appointments/bulk-cancel', [AppointmentController::class, 'bulkCancel']);
-            Route::post('/appointments/bulk-confirm', [AppointmentController::class, 'bulkConfirm']);
-            
-            // Export
             Route::get('/export/appointments', [ReportsController::class, 'exportAppointments']);
             Route::get('/export/employees', [EmployeeController::class, 'exportEmployees']);
         });
+
     });
 });

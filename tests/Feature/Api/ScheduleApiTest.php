@@ -281,4 +281,82 @@ class ScheduleApiTest extends TestCase
         // BusinessLocation no se encuentra debido a Global Scope o validación
         $response->assertNotFound();
     }
+
+    /** @test */
+    public function staff_cannot_read_or_modify_schedules()
+    {
+        $staffUser = User::factory()->create();
+        $staffRole = Role::where('nombre', 'NEGOCIO_STAFF')->first();
+
+        BusinessUserRole::create([
+            'user_id' => $staffUser->id,
+            'business_id' => $this->business->id,
+            'role_id' => $staffRole->id,
+        ]);
+
+        $staffUser->current_business_id = $this->business->id;
+        $staffUser->save();
+
+        Sanctum::actingAs($staffUser->refresh());
+
+        $template = ScheduleTemplate::create([
+            'business_location_id' => $this->location->id,
+            'dia_semana' => 1,
+            'hora_apertura' => '09:00',
+            'hora_cierre' => '18:00',
+            'activo' => true,
+        ]);
+
+        $this->getJson("/api/v1/locations/{$this->location->id}/schedules")->assertForbidden();
+        $this->postJson("/api/v1/locations/{$this->location->id}/schedules", [
+            'dia_semana' => 2,
+            'hora_apertura' => '09:00',
+            'hora_cierre' => '18:00',
+            'activo' => true,
+        ])->assertForbidden();
+        $this->putJson("/api/v1/schedules/{$template->id}", ['activo' => false])->assertForbidden();
+        $this->getJson("/api/v1/locations/{$this->location->id}/exceptions")->assertForbidden();
+    }
+
+    /** @test */
+    public function manager_cannot_modify_schedule_of_another_location_in_same_business()
+    {
+        $otherLocation = BusinessLocation::factory()->create(['business_id' => $this->business->id]);
+
+        $managerUser = User::factory()->create();
+        $managerRole = Role::where('nombre', 'NEGOCIO_MANAGER')->first();
+
+        BusinessUserRole::create([
+            'user_id' => $managerUser->id,
+            'business_id' => $this->business->id,
+            'role_id' => $managerRole->id,
+            'location_id' => $this->location->id,
+        ]);
+
+        $managerUser->current_business_id = $this->business->id;
+        $managerUser->current_location_id = $this->location->id;
+        $managerUser->save();
+
+        // Template/exception de OTRA sucursal del MISMO negocio.
+        $template = ScheduleTemplate::create([
+            'business_location_id' => $otherLocation->id,
+            'dia_semana' => 1,
+            'hora_apertura' => '09:00',
+            'hora_cierre' => '18:00',
+            'activo' => true,
+        ]);
+
+        $exception = ScheduleException::create([
+            'business_location_id' => $otherLocation->id,
+            'fecha' => '2026-12-25',
+            'tipo' => 'feriado',
+            'motivo' => 'Navidad',
+            'todo_el_dia' => true,
+        ]);
+
+        Sanctum::actingAs($managerUser->refresh());
+
+        $this->putJson("/api/v1/schedules/{$template->id}", ['activo' => false])->assertForbidden();
+        $this->deleteJson("/api/v1/exceptions/{$exception->id}")->assertForbidden();
+    }
 }

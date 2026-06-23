@@ -335,4 +335,33 @@ class ManagerLivewireTest extends TestCase
 
         $this->get(route('business.manager.dashboard'))->assertStatus(403);
     }
+
+    /**
+     * Regresión H9: el middleware role: de la ruta solo protege la carga
+     * inicial (GET). Las acciones de Livewire (save(), etc.) corren via
+     * /livewire/update, que NO hereda ese middleware -- si el rol del usuario
+     * cambia (revocado, sesión comprometida) DESPUÉS de montar el componente,
+     * sin boot() en el propio componente la acción seguiría ejecutándose con
+     * el permiso ya caducado. boot() corre de nuevo en cada llamada (a
+     * diferencia de mount(), que solo corre una vez) y vuelve a validar.
+     */
+    public function test_manager_staff_create_rechecks_role_on_every_action_call(): void
+    {
+        $this->actingAsManager($this->manager, $this->business, $this->location);
+
+        $component = Livewire::test(\App\Livewire\Manager\ManagerStaffCreate::class)
+            ->set('nombre', 'Nuevo Staff')
+            ->set('email', 'nuevo-staff@example.com');
+
+        // Revocar el rol NEGOCIO_MANAGER a mitad de sesión.
+        \App\Models\BusinessUserRole::where('user_id', $this->manager->id)
+            ->where('business_id', $this->business->id)
+            ->delete();
+
+        $component->call('save');
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'nuevo-staff@example.com',
+        ]);
+    }
 }

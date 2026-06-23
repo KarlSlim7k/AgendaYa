@@ -40,8 +40,8 @@
             <h3 class="mb-5 text-sm font-semibold uppercase tracking-widest text-slate-400">Reglas de Reserva</h3>
             <div class="space-y-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Anticipación Mínima</label>
-                    <select wire:model="form.booking.min_notice_minutes"
+                    <label for="settings-min-notice" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Anticipación Mínima</label>
+                    <select id="settings-min-notice" wire:model="form.booking.min_notice_minutes"
                             class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
                         <option value="0" class="bg-slate-900">Sin restricción</option>
                         <option value="15" class="bg-slate-900">15 minutos</option>
@@ -57,8 +57,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Días Máximos Anticipación</label>
-                    <input type="range" wire:model="form.booking.max_days_ahead" min="1" max="365"
+                    <label for="settings-max-days-ahead" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Días Máximos Anticipación</label>
+                    <input type="range" id="settings-max-days-ahead" wire:model="form.booking.max_days_ahead" min="1" max="365"
                            class="w-full accent-emerald-500">
                     <div class="flex items-center justify-between text-xs text-slate-500">
                         <span>1 día</span>
@@ -74,14 +74,14 @@
                         <p class="text-xs text-slate-500">Confirmar citas automáticamente sin revisión manual</p>
                     </div>
                     <label class="relative inline-flex cursor-pointer items-center">
-                        <input type="checkbox" wire:model="form.booking.auto_confirm" class="peer sr-only">
+                        <input type="checkbox" wire:model="form.booking.auto_confirm" aria-label="Auto-Confirmar" class="peer sr-only">
                         <div class="h-6 w-11 rounded-full bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:bg-emerald-600 peer-checked:after:translate-x-full"></div>
                     </label>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Slots Máximos por Día</label>
-                    <select wire:model="form.booking.max_slots_per_day"
+                    <label for="settings-max-slots" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Slots Máximos por Día</label>
+                    <select id="settings-max-slots" wire:model="form.booking.max_slots_per_day"
                             class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
                         @foreach([4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48] as $n)
                             <option value="{{ $n }}" class="bg-slate-900">{{ $n }} slots</option>
@@ -97,8 +97,8 @@
             <h3 class="mb-5 text-sm font-semibold uppercase tracking-widest text-slate-400">Políticas de Cancelación</h3>
             <div class="space-y-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Periodo de Cancelación Gratuita</label>
-                    <select wire:model="form.cancellation.free_cancellation_minutes"
+                    <label for="settings-free-cancel" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Periodo de Cancelación Gratuita</label>
+                    <select id="settings-free-cancel" wire:model="form.cancellation.free_cancellation_minutes"
                             class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
                         <option value="0" class="bg-slate-900">Sin cancelación gratuita</option>
                         <option value="30" class="bg-slate-900">30 minutos antes</option>
@@ -115,8 +115,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Penalización por Cancelación Tardía (%)</label>
-                    <input type="range" wire:model="form.cancellation.late_cancel_fee_percent" min="0" max="100" step="10"
+                    <label for="settings-late-cancel-fee" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Penalización por Cancelación Tardía (%)</label>
+                    <input type="range" id="settings-late-cancel-fee" wire:model="form.cancellation.late_cancel_fee_percent" min="0" max="100" step="10"
                            class="w-full accent-emerald-500">
                     <div class="flex items-center justify-between text-xs text-slate-500">
                         <span>0%</span>
@@ -127,8 +127,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Penalización por No Show (%)</label>
-                    <input type="range" wire:model="form.cancellation.no_show_fee_percent" min="0" max="100" step="10"
+                    <label for="settings-no-show-fee" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Penalización por No Show (%)</label>
+                    <input type="range" id="settings-no-show-fee" wire:model="form.cancellation.no_show_fee_percent" min="0" max="100" step="10"
                            class="w-full accent-emerald-500">
                     <div class="flex items-center justify-between text-xs text-slate-500">
                         <span>0%</span>
@@ -144,7 +144,7 @@
                         <p class="text-xs text-slate-500">Solicitar motivo al cancelar una cita</p>
                     </div>
                     <label class="relative inline-flex cursor-pointer items-center">
-                        <input type="checkbox" wire:model="form.cancellation.require_reason" class="peer sr-only">
+                        <input type="checkbox" wire:model="form.cancellation.require_reason" aria-label="Requiere Motivo" class="peer sr-only">
                         <div class="h-6 w-11 rounded-full bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:bg-emerald-600 peer-checked:after:translate-x-full"></div>
                     </label>
                 </div>
@@ -157,11 +157,12 @@
             <div class="space-y-5">
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Color Primario</label>
+                        <label for="settings-primary-color" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Color Primario</label>
                         <div class="flex items-center gap-3">
-                            <input type="color" wire:model="form.branding.primary_color"
+                            <input type="color" id="settings-primary-color" wire:model="form.branding.primary_color"
                                    class="h-10 w-10 cursor-pointer rounded-lg border border-slate-700 bg-slate-900">
                             <input type="text" wire:model="form.branding.primary_color"
+                                   aria-label="Color Primario en formato hexadecimal"
                                    class="flex-1 rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
                                    placeholder="#059669">
                         </div>
@@ -169,11 +170,12 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Color de Acento</label>
+                        <label for="settings-accent-color" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Color de Acento</label>
                         <div class="flex items-center gap-3">
-                            <input type="color" wire:model="form.branding.accent_color"
+                            <input type="color" id="settings-accent-color" wire:model="form.branding.accent_color"
                                    class="h-10 w-10 cursor-pointer rounded-lg border border-slate-700 bg-slate-900">
                             <input type="text" wire:model="form.branding.accent_color"
+                                   aria-label="Color de Acento en formato hexadecimal"
                                    class="flex-1 rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
                                    placeholder="#10b981">
                         </div>
@@ -182,16 +184,16 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">URL del Logo Personalizado</label>
-                    <input type="url" wire:model="form.branding.custom_logo_url"
+                    <label for="settings-logo-url" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">URL del Logo Personalizado</label>
+                    <input type="url" id="settings-logo-url" wire:model="form.branding.custom_logo_url"
                            class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                            placeholder="https://ejemplo.com/logo.png">
                     @error('form.branding.custom_logo_url') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Título de Página de Reservas</label>
-                    <input type="text" wire:model="form.branding.booking_page_title"
+                    <label for="settings-page-title" class="block text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Título de Página de Reservas</label>
+                    <input type="text" id="settings-page-title" wire:model="form.branding.booking_page_title"
                            class="w-full rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                            placeholder="Reserva tu cita">
                     @error('form.branding.booking_page_title') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Profile;
 
 use App\Models\User;
+use App\Rules\MexicoPhoneRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -32,7 +33,7 @@ class UpdateClientProfileRequest extends FormRequest
                 'required',
                 'string',
                 'max:20',
-                'regex:/^\+52[0-9]{10}$/',
+                new MexicoPhoneRule,
             ],
             'current_password' => ['required_with:password', 'string', 'current_password'],
             'password' => ['nullable', 'string', Password::min(8)->letters()->numbers(), 'confirmed'],
@@ -50,7 +51,6 @@ class UpdateClientProfileRequest extends FormRequest
             'email.email' => 'Ingresa un correo electrónico válido.',
             'email.unique' => 'Este correo electrónico ya está registrado.',
             'telefono.required' => 'El teléfono es obligatorio para confirmar citas.',
-            'telefono.regex' => 'El teléfono debe tener el formato +52 seguido de 10 dígitos (ej. +525512345678).',
             'current_password.required_with' => 'Debes confirmar tu contraseña actual para cambiarla.',
             'current_password.current_password' => 'La contraseña actual es incorrecta.',
             'password.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',

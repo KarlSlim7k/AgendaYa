@@ -3,12 +3,18 @@
 namespace App\Livewire\Platform;
 
 use App\Models\PlatformSetting;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 class PlatformSettings extends Component
 {
     public array $settings = [];
     public bool $saved = false;
+
+    public function boot(): void
+    {
+        abort_unless(Gate::allows('platform-admin'), 403);
+    }
 
     private const SETTING_KEYS = [
         'email_notifications_enabled',

@@ -18,7 +18,7 @@ class ServiceController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $this->authorize('servicio.read');
+        $this->authorize('viewAny', Service::class);
 
         $services = Service::query()
             ->when($request->activo !== null, fn($q) => $q->where('activo', $request->boolean('activo')))
@@ -35,6 +35,8 @@ class ServiceController extends Controller
      */
     public function store(StoreServiceRequest $request): JsonResponse
     {
+        $this->authorize('create', Service::class);
+
         $service = Service::create(array_merge(
             $request->validated(),
             ['business_id' => auth()->user()->current_business_id]
@@ -50,12 +52,7 @@ class ServiceController extends Controller
      */
     public function show(Service $service): ServiceResource
     {
-        $this->authorize('servicio.read');
-
-        // Verificar pertenencia al tenant
-        if ($service->business_id !== auth()->user()->current_business_id) {
-            abort(403, 'No autorizado para acceder a este recurso');
-        }
+        $this->authorize('view', $service);
 
         $service->load('employees:id,nombre,email');
 
@@ -67,10 +64,7 @@ class ServiceController extends Controller
      */
     public function update(UpdateServiceRequest $request, Service $service): ServiceResource
     {
-        // Verificar pertenencia al tenant
-        if ($service->business_id !== auth()->user()->current_business_id) {
-            abort(403, 'No autorizado para modificar este recurso');
-        }
+        $this->authorize('update', $service);
 
         $service->update($request->validated());
 
@@ -82,12 +76,7 @@ class ServiceController extends Controller
      */
     public function destroy(Service $service): JsonResponse
     {
-        $this->authorize('servicio.delete');
-
-        // Verificar pertenencia al tenant
-        if ($service->business_id !== auth()->user()->current_business_id) {
-            abort(403, 'No autorizado para eliminar este recurso');
-        }
+        $this->authorize('delete', $service);
 
         // Verificar si tiene empleados asignados
         if ($service->employees()->exists()) {

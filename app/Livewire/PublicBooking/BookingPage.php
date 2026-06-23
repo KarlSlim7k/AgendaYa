@@ -117,8 +117,9 @@ class BookingPage extends Component
         }
 
         $service = Service::find($this->selectedService);
+        $location = BusinessLocation::find($this->selectedLocation);
         $date = Carbon::parse($this->selectedDate);
-        
+
         // Check if it's a holiday/exception
         $isException = ScheduleException::where('business_location_id', $this->selectedLocation)
             ->whereDate('fecha', $date)
@@ -142,9 +143,9 @@ class BookingPage extends Component
             return;
         }
 
-        // Generate time slots
-        $start = Carbon::parse($this->selectedDate . ' ' . $template->hora_apertura);
-        $end = Carbon::parse($this->selectedDate . ' ' . $template->hora_cierre);
+        // Generate time slots (en la zona horaria de la sucursal, no la del servidor)
+        $start = Carbon::parse($this->selectedDate . ' ' . $template->hora_apertura, $location->zona_horaria);
+        $end = Carbon::parse($this->selectedDate . ' ' . $template->hora_cierre, $location->zona_horaria);
         $duration = $service->duracion_minutos;
         
         $slots = [];
@@ -187,8 +188,9 @@ class BookingPage extends Component
             ]
         );
 
-        // Create appointment
-        $startTime = Carbon::parse($this->selectedDate . ' ' . $this->selectedTime);
+        // Create appointment (en la zona horaria de la sucursal, no la del servidor)
+        $location = BusinessLocation::find($this->selectedLocation);
+        $startTime = Carbon::parse($this->selectedDate . ' ' . $this->selectedTime, $location->zona_horaria);
         $service = Service::find($this->selectedService);
         $endTime = $startTime->copy()->addMinutes($service->duracion_minutos);
 

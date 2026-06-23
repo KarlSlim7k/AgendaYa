@@ -9,13 +9,14 @@ use App\Models\BusinessUserRole;
 use App\Models\Employee;
 use App\Models\Service;
 use App\Services\ReportsService;
+use App\Livewire\Concerns\AuthorizesBusinessRole;
 use App\Livewire\Concerns\UsesBusinessLayout;
 use Carbon\Carbon;
 use Livewire\Component;
 
 class AdminDashboard extends Component
 {
-    use UsesBusinessLayout;
+    use AuthorizesBusinessRole, UsesBusinessLayout;
 
     public string $selectedPeriod = 'month';
     public array $kpis = [];
@@ -29,6 +30,11 @@ class AdminDashboard extends Component
 
     protected $sectionLabel = 'Dashboard';
     protected $pageTitle = 'Dashboard';
+
+    public function boot(): void
+    {
+        $this->authorizeRoles('NEGOCIO_ADMIN');
+    }
 
     public function mount(): void
     {

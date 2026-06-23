@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 use Tests\Traits\CreatesManagerUser;
 
@@ -182,5 +183,27 @@ class LocationScopeTest extends TestCase
         $response = $this->getJson("/api/v1/appointments/{$location2Appointment->id}");
 
         $this->assertContains($response->status(), [403, 404]);
+    }
+
+    /**
+     * Regresión H15: ScopeByLocation consultaba hasRoleInBusiness() (1 query)
+     * en CADA aplicación del scope. Con dos queries por separado contra
+     * Appointment, antes eran 2 queries de rol; memoizado, debe ser 1.
+     */
+    public function test_manager_role_check_is_memoized_across_queries_in_same_request(): void
+    {
+        $this->actingAsManager($this->manager, $this->business, $this->location1);
+
+        $roleQueries = 0;
+        DB::listen(function ($query) use (&$roleQueries) {
+            if (str_contains($query->sql, 'business_user_roles') && str_contains($query->sql, 'role_id')) {
+                $roleQueries++;
+            }
+        });
+
+        Appointment::all();
+        Employee::all();
+
+        $this->assertEquals(1, $roleQueries);
     }
 }
